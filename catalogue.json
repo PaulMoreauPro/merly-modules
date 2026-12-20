@@ -28,18 +28,22 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "",
-   "etat": "bientot",
-   "description": "Va chercher les offres sur les sites que tu choisis, sans compte.",
+   "version": "1.0.0",
+   "etat": "dispo",
+   "description": "Va chercher les offres sur les sites que tu choisis, sans compte et sans IA.",
    "details": [
-    "Tu ajoutes tes sites et tes recherches dans « Mes sources ».",
-    "Merly cherche quand tu veux, ou chaque jour.",
-    "Gratuit. Les sites qui bloquent les robots passent par Apify, en option."
+    "Tu ajoutes les pages d'offres qui t'intéressent dans « Mes sources » : Merly fait un essai et te montre ce qu'il lit.",
+    "Un clic sur « Chercher les offres » lit tous tes sites et ajoute les nouvelles offres à ta liste.",
+    "Gratuit. Si un site ne se lit pas, tu peux demander à l'équipe dev de Merly de le régler."
    ],
    "touche": [
     "Internet : les sites d'offres que tu choisis",
     "Ajoute des offres dans Merly"
-   ]
+   ],
+   "merly_min": "0.9.2",
+   "taille": 20581,
+   "sha256": "58d1aa6a9e1e5c328ac88f22ac46ddbed06de606df6119184216b75855aaedb6",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.0.0/scrapping-1.0.0.zip"
   },
   {
    "id": "juge",

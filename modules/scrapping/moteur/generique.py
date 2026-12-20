@@ -1,0 +1,231 @@
+"""Lecture automatique d'une page de résultats, sans recette et sans IA.
+
+Ordre (conseils de Spider-2 et Spider) :
+1. fiches JobPosting (JSON-LD) déjà présentes dans la page de liste ;
+2. sinon, les liens d'offres : le groupe de liens qui se répètent avec la même forme d'adresse ;
+3. les pages suivantes (rel=next, ?page=2, /page/2...) ;
+4. pour chaque offre : sa fiche JobPosting si la page en a une, sinon le texte de la carte dans la liste.
+Une recette (dict) peut imposer le motif des liens, le paramètre de page ou l'emplacement de l'employeur.
+"""
+import html
+import json
+import re
+import urllib.parse
+from html.parser import HTMLParser
+
+from . import ats
+from . import reseau
+
+MOTS_OFFRE = re.compile(r"emploi|job|offre|poste|career|carriere|annonce|vacanc|position|recrut|opening|stellen", re.I)
+MOTS_PAGE = re.compile(r"[?&](page|p|pg|pagenum|start|offset)=\d+|/page/\d+", re.I)
+CONTRATS = re.compile(r"^(cdi|cdd|stage|alternance|int[ée]rim|saisonnier|freelance|temps (plein|partiel)|"
+                      r"full[- ]time|part[- ]time|apprentissage|vie|v\.i\.e\.?)$", re.I)
+DATES = re.compile(r"\b(il y a|publi|aujourd|hier|\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2}|jours?|days? ago)\b", re.I)
+
+
+class _Liens(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.liens, self._pile, self.suivante = [], [], None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "a" and a.get("href"):
+            self._pile.append([a["href"], [], self.getpos()])
+            if "next" in (a.get("rel") or "").lower().split():
+                self.suivante = a["href"]
+        elif tag == "link" and "next" in (a.get("rel") or "").lower().split() and a.get("href"):
+            self.suivante = a["href"]
+        if tag in ("br", "div", "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "span", "td") and self._pile:
+            self._pile[-1][1].append("\n")
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self._pile:
+            href, morceaux, pos = self._pile.pop()
+            self.liens.append((href, "".join(morceaux), pos, self.getpos()))
+
+    def handle_data(self, data):
+        for p in self._pile:
+            p[1].append(data)
+
+
+def _lignes(texte):
+    return [x for x in (re.sub(r"\s+", " ", l).strip() for l in texte.split("\n")) if x]
+
+
+def _texte_html(bout):
+    bout = re.sub(r"^[^<]*?>", "", bout, count=1) if bout.find(">") < bout.find("<") or "<" not in bout else bout
+    bout = re.sub(r"<[^>]*$", "", bout)
+    bout = re.sub(r"<(script|style|svg)[^>]*>.*?</\1>", " ", bout, flags=re.S | re.I)
+    bout = re.sub(r"<(br|/div|/p|/li|/h\d|/span|/td)[^>]*>", "\n", bout, flags=re.I)
+    return html.unescape(re.sub(r"<[^>]+>", " ", bout))
+
+
+def _forme(url):
+    """Forme d'une adresse : chiffres -> #, dernier morceau « titre-de-l-offre » -> *."""
+    p = urllib.parse.urlsplit(url)
+    morceaux = [re.sub(r"\d+", "#", m) for m in p.path.strip("/").split("/") if m]
+    if morceaux and re.search(r"[a-z].*-.*[a-z]", morceaux[-1], re.I) and len(morceaux[-1]) > 12:
+        morceaux[-1] = "*"
+    q = urllib.parse.parse_qs(p.query)
+    cles = sorted(k for k in q if re.search(r"id|job|offre|ref", k, re.I))
+    return p.hostname.removeprefix("www.") + "/" + "/".join(morceaux) + ("?" + "&".join(cles) if cles else "")
+
+
+def _meme_site(a, b):
+    ha, hb = (urllib.parse.urlsplit(x).hostname or "" for x in (a, b))
+    ra, rb = (".".join(h.split(".")[-2:]) for h in (ha, hb))
+    return ra == rb
+
+
+def lire_liste(url, page, recette=None):
+    """-> (liens_offres [(url, texte_carte, titre_lien)], url_page_suivante, fiches_jsonld)"""
+    recette = recette or {}
+    fiches = list(fiches_jsonld(page, url))
+    p = _Liens()
+    try:
+        p.feed(page)
+    except Exception:  # noqa: BLE001 (HTML cassé : on garde ce qui a été lu)
+        pass
+    lignes_src = page.split("\n")
+    decal = [0]
+    for l in lignes_src:
+        decal.append(decal[-1] + len(l) + 1)
+    pos = lambda lc: decal[lc[0] - 1] + lc[1]  # noqa: E731
+
+    liens = []
+    for href, texte, debut, fin in p.liens:
+        if href.startswith(("#", "mailto:", "tel:", "javascript:")):
+            continue
+        absolu = urllib.parse.urljoin(url, html.unescape(href)).split("#")[0]
+        if absolu.startswith("http") and _meme_site(absolu, url) and absolu.rstrip("/") != url.rstrip("/"):
+            liens.append((absolu, texte, pos(debut), pos(fin)))
+
+    if recette.get("liens"):
+        groupe = [l for l in liens if re.search(recette["liens"], l[0])]
+    else:
+        groupes = {}
+        for l in liens:
+            if MOTS_PAGE.search(l[0]):
+                continue
+            groupes.setdefault(_forme(l[0]), []).append(l)
+        def note(item):
+            forme, ls = item
+            n = len({x[0] for x in ls})
+            bonus = (2 if MOTS_OFFRE.search(forme) else 1) * (1.5 if ("#" in forme or "*" in forme) else 1)
+            return n * bonus if n >= 3 else 0
+        meilleur = max(groupes.items(), key=note, default=(None, []))
+        groupe = meilleur[1] if note(meilleur) else []
+
+    vus, offres = set(), []
+    for i, (u, texte, debut, fin) in enumerate(groupe):
+        if u in vus:
+            continue
+        vus.add(u)
+        lignes = _lignes(texte)
+        if len(lignes) < 2:   # le lien ne contient que le titre : on lit la carte, d'abord après le lien puis avant
+            apres = groupe[i + 1][2] if i + 1 < len(groupe) else fin + 1500
+            avant = groupe[i - 1][3] if i > 0 else debut - 600
+            lignes = _lignes(_texte_html(page[debut:min(apres, fin + 1500)])) + \
+                _lignes(_texte_html(page[max(avant, debut - 600, 0):debut]))
+        offres.append((u, lignes, " ".join(_lignes(texte))[:200]))
+
+    suivante = None
+    if recette.get("page"):
+        m = re.search(recette["page"] + r"=(\d+)", url)
+        n = int(m.group(1)) + 1 if m else 2
+        suivante = re.sub(recette["page"] + r"=\d+", f"{recette['page']}={n}", url) if m else \
+            url + ("&" if "?" in url else "?") + f"{recette['page']}={n}"
+    elif p.suivante:
+        suivante = urllib.parse.urljoin(url, html.unescape(p.suivante))
+    else:
+        m = MOTS_PAGE.search(url)
+        actuelle = int(re.search(r"\d+", m.group(0)).group(0)) if m else 1
+        for u, *_ in liens:
+            mm = MOTS_PAGE.search(u)
+            if mm and int(re.search(r"\d+", mm.group(0)).group(0)) == actuelle + 1 and \
+                    MOTS_PAGE.sub("", u).rstrip("?&/") == MOTS_PAGE.sub("", url).rstrip("?&/"):
+                suivante = u
+                break
+    return offres, suivante, fiches
+
+
+# ---------- fiches JobPosting ----------
+def _postes(bloc):
+    if isinstance(bloc, list):
+        for b in bloc:
+            yield from _postes(b)
+    elif isinstance(bloc, dict):
+        t = bloc.get("@type")
+        if t == "JobPosting" or (isinstance(t, list) and "JobPosting" in t):
+            yield bloc
+        for cle in ("@graph", "itemListElement"):
+            if isinstance(bloc.get(cle), list):
+                yield from _postes(bloc[cle])
+        if isinstance(bloc.get("item"), dict):
+            yield from _postes(bloc["item"])
+
+
+def fiches_jsonld(page, url=""):
+    for m in re.finditer(r'<script[^>]+application/ld(?:\+|&#x2B;|&#43;)json[^>]*>(.*?)</script>', page, re.S | re.I):
+        try:
+            bloc = json.loads(m.group(1).strip())
+        except ValueError:
+            continue
+        for p in _postes(bloc):
+            lieu = p.get("jobLocation")
+            lieu = lieu[0] if isinstance(lieu, list) and lieu else lieu
+            adr = (lieu or {}).get("address", {}) if isinstance(lieu, dict) else {}
+            adr = adr if isinstance(adr, dict) else {}
+            org = p.get("hiringOrganization")
+            org = org.get("name", "") if isinstance(org, dict) else (org or "")
+            ty = p.get("employmentType")
+            ty = " ".join(ty) if isinstance(ty, list) else ty
+            o = ats._offre(p.get("title"), org, adr.get("addressLocality"), p.get("url") or url,
+                           p.get("datePosted"), p.get("description"), ats._contrat(ty, p.get("title")),
+                           adr.get("addressCountry") if isinstance(adr.get("addressCountry"), str) else "")
+            o["fin"] = ats._jour(p.get("validThrough"))
+            yield o
+
+
+def _marque(url):
+    return (urllib.parse.urlsplit(url).hostname or "").removeprefix("www.").split(".")[0].replace("-", "")
+
+
+def employeur_carte(lignes, offre):
+    """Devine l'employeur dans le texte de la carte : la ligne qui n'est ni le titre, ni le contrat, ni le lieu, ni une date."""
+    titre = (offre.get("t") or "").lower()
+    ville = (offre.get("v") or "").lower()
+    for l in lignes:
+        b = l.lower()
+        if len(l) < 2 or len(l) > 80 or b == titre or (titre and (b in titre or titre in b)) or CONTRATS.match(l) \
+                or DATES.search(l) or (ville and ville in b) or re.fullmatch(r"[\d\s€$.,/kK-]+", l) \
+                or re.search(r"\(\d{2,3}\)|\b\d{5}\b|€|salaire|voir l'offre|postuler|en savoir", b):
+            continue
+        return l
+    return ""
+
+
+def detail(url_offre, lignes, titre_lien, site, recette=None):
+    """Une offre complète : fiche JobPosting de sa page si possible, sinon la carte de la liste."""
+    o, raison = None, ""
+    try:
+        page, _ = reseau.ouvrir(url_offre)
+        o = next(fiches_jsonld(page, url_offre), None)
+        if not o:
+            mt = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
+            o = ats._offre(titre_lien or (mt.group(1) if mt else ""), "", "", url_offre)
+            raison = "pas de fiche"
+    except reseau.Introuvable:
+        return None, "offre retirée"
+    except reseau.Bloque as e:
+        o, raison = ats._offre(titre_lien, "", "", url_offre), e.raison
+    o["lien"] = url_offre
+    if not o["t"]:
+        o["t"] = titre_lien or (lignes[0] if lignes else "")
+    e = (o.get("e") or "").lower().replace(" ", "").replace("-", "")
+    if recette and recette.get("employeur") == "carte" or not e or _marque(site) in e:
+        o["e"] = employeur_carte(lignes, o) or o.get("e", "")
+    if not o["c"]:
+        o["c"] = ats._contrat(" ".join(lignes))
+    return o, raison
