@@ -1,0 +1,7 @@
+{
+ "id": "essai",
+ "nom": "Module d'essai",
+ "version": "1.0.0",
+ "merly_min": "0.9.0",
+ "description": "Vérifie que le marché des modules marche : il s'installe, ajoute sa rubrique dans Paramètres et compte tes offres."
+}

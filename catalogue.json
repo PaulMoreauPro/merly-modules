@@ -1,0 +1,87 @@
+{
+ "format": 1,
+ "note": "Catalogue des modules de Merly. Seuls ces modules sont proposés dans le marché. Chaque fichier est vérifié par son empreinte SHA-256.",
+ "modules": [
+  {
+   "id": "essai",
+   "nom": "Module d'essai",
+   "categorie": "outils",
+   "version": "1.0.0",
+   "merly_min": "0.9.0",
+   "etat": "dispo",
+   "description": "Vérifie que le marché des modules marche sur ton ordinateur.",
+   "details": [
+    "S'installe en un clic, se retire en un clic.",
+    "Ajoute sa rubrique dans Paramètres, sous « Mes modules ».",
+    "Compte tes offres avec sa partie Python."
+   ],
+   "touche": [
+    "Lit tes offres pour les compter",
+    "N'utilise pas internet",
+    "Rien n'est envoyé"
+   ],
+   "taille": 1268,
+   "sha256": "0a683cb5868e01cd63f014580b052c4b499db879fd86abd183d2d33dab6f9605",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/essai-1.0.0/essai-1.0.0.zip"
+  },
+  {
+   "id": "scrapping",
+   "nom": "Scrapping",
+   "categorie": "trouver",
+   "version": "",
+   "etat": "bientot",
+   "description": "Va chercher les offres sur les sites que tu choisis, sans compte.",
+   "details": [
+    "Tu ajoutes tes sites et tes recherches dans « Mes sources ».",
+    "Merly cherche quand tu veux, ou chaque jour.",
+    "Gratuit. Les sites qui bloquent les robots passent par Apify, en option."
+   ],
+   "touche": [
+    "Internet : les sites d'offres que tu choisis",
+    "Ajoute des offres dans Merly"
+   ]
+  },
+  {
+   "id": "juge",
+   "nom": "Juge",
+   "categorie": "trier",
+   "version": "",
+   "etat": "bientot",
+   "description": "Note chaque offre selon ce qui compte pour toi, et range celles qui ne te vont pas.",
+   "details": [
+    "Une note de 0 à 100, expliquée aspect par aspect.",
+    "Il apprend de tes « Intéressé » et « Pas pour moi ».",
+    "Tout se calcule sur ton ordinateur, sans IA."
+   ],
+   "touche": [
+    "Lit et note tes offres",
+    "N'utilise pas internet"
+   ]
+  },
+  {
+   "id": "cv-lettre",
+   "nom": "CV et lettre",
+   "categorie": "candidater",
+   "version": "",
+   "etat": "bientot",
+   "description": "Prépare le texte à coller dans ton ChatGPT pour adapter ton CV et ta lettre à une offre.",
+   "details": [
+    "Un bouton « Copier pour ChatGPT » sur chaque offre.",
+    "Gratuit : tu utilises ton propre ChatGPT."
+   ],
+   "touche": []
+  },
+  {
+   "id": "reponses-mail",
+   "nom": "Réponses par mail",
+   "categorie": "suivre",
+   "version": "",
+   "etat": "plus_tard",
+   "description": "Repère les réponses des recruteurs dans ta boîte mail et met à jour tes candidatures.",
+   "details": [
+    "En réflexion."
+   ],
+   "touche": []
+  }
+ ]
+}
