@@ -29,7 +29,7 @@
    "nom": "Scrapping",
    "categorie": "trouver",
    "version": "1.0.0",
-   "etat": "dispo",
+   "etat": "bientot",
    "description": "Va chercher les offres sur les sites que tu choisis, sans compte et sans IA.",
    "details": [
     "Tu ajoutes les pages d'offres qui t'intéressent dans « Mes sources » : Merly fait un essai et te montre ce qu'il lit.",
