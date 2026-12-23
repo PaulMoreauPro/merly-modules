@@ -12,7 +12,8 @@ import os
 import urllib.parse
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-CHAMPS = {"id", "nom", "version", "domaines", "liens", "page", "employeur", "note"}
+CHAMPS = {"id", "nom", "version", "domaines", "liens", "page", "employeur", "note", "cartes", "recherche", "lieu",
+          "cat", "d", "u", "k"}
 
 
 def charger(dossier=None):

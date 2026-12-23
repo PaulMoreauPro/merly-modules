@@ -81,6 +81,8 @@ def _meme_site(a, b):
 def lire_liste(url, page, recette=None):
     """-> (liens_offres [(url, texte_carte, titre_lien)], url_page_suivante, fiches_jsonld)"""
     recette = recette or {}
+    if recette.get("cartes"):
+        return [], None, cartes(url, page, recette["cartes"])
     fiches = list(fiches_jsonld(page, url))
     p = _Liens()
     try:
@@ -229,3 +231,50 @@ def detail(url_offre, lignes, titre_lien, site, recette=None):
     if not o["c"]:
         o["c"] = ats._contrat(" ".join(lignes))
     return o, raison
+
+
+def _date_relative(txt):
+    """« Publié il y a 3 jours », « aujourd'hui », « hier », « 12/11/2026 » -> AAAA-MM-JJ (ou "")."""
+    import datetime
+    t = (txt or "").lower()
+    auj = datetime.date.today()
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", t)
+    if m:
+        return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+    if "aujourd" in t:
+        return auj.isoformat()
+    if "hier" in t:
+        return (auj - datetime.timedelta(days=1)).isoformat()
+    m = re.search(r"(\d+)\s*(jour|day)", t)
+    if m:
+        return (auj - datetime.timedelta(days=int(m.group(1)))).isoformat()
+    m = re.search(r"plus de (\d+)", t)
+    if m:
+        return (auj - datetime.timedelta(days=int(m.group(1)))).isoformat()
+    return ""
+
+
+def cartes(url, page, regle):
+    """Lecture guidée par une recette : chaque carte de la liste est un bloc, chaque champ une expression.
+    regle = {"bloc": motif du bloc, "lien": motif (groupe 1 = adresse), "t"/"e"/"v"/"c"/"date"/"texte": motifs}."""
+    res = []
+    propre = lambda s: re.sub(r"\s+", " ", _texte_html(s or "")).strip()  # noqa: E731
+    for m in re.finditer(regle["bloc"], page, re.S | re.I):
+        bloc = m.group(0)
+        champ = {}
+        for k in ("lien", "t", "e", "v", "c", "date", "texte"):
+            if regle.get(k):
+                x = re.search(regle[k], bloc, re.S | re.I)
+                champ[k] = propre(x.group(1)) if x else ""
+        if not champ.get("lien") or not champ.get("t"):
+            continue
+        lien = urllib.parse.urljoin(url, html.unescape(champ["lien"]))
+        e = champ.get("e", "")
+        v = champ.get("v", "")
+        if regle.get("e_avant_lieu"):  # « Employeur - 33 - Ville » ou « 33 - Ville »
+            x = re.match(r"^(.*?) - ((?:\d[\dAB]?|\d{3}) - .*)$", v)
+            if x:
+                e, v = x.group(1), x.group(2)
+        res.append({"t": champ["t"], "e": e, "v": v, "pays": "", "c": champ.get("c", ""),
+                    "lien": lien, "date": _date_relative(champ.get("date")), "texte": champ.get("texte", "")})
+    return res

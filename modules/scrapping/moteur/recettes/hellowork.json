@@ -1,0 +1,16 @@
+{
+ "id": "hellowork",
+ "nom": "HelloWork",
+ "version": 2,
+ "domaines": [
+  "hellowork.com"
+ ],
+ "recherche": "https://www.hellowork.com/fr-fr/emploi/recherche.html?k={poste}&l={lieu}",
+ "lieu": "texte",
+ "liens": "/fr-fr/emplois/\\d+\\.html",
+ "page": "p",
+ "cat": "gen",
+ "d": "Beaucoup d'offres en région, tous métiers.",
+ "u": "https://www.hellowork.com/fr-fr/emploi.html",
+ "k": "Recette Merly"
+}

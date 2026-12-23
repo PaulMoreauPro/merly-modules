@@ -28,22 +28,24 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "1.0.0",
-   "etat": "bientot",
-   "description": "Va chercher les offres sur les sites que tu choisis, sans compte et sans IA.",
+   "version": "1.1.0",
+   "etat": "dispo",
+   "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches, sans IA.",
    "details": [
-    "Tu ajoutes les pages d'offres qui t'intéressent dans « Mes sources » : Merly fait un essai et te montre ce qu'il lit.",
-    "Un clic sur « Chercher les offres » lit tous tes sites et ajoute les nouvelles offres à ta liste.",
-    "Gratuit. Si un site ne se lit pas, tu peux demander à l'équipe dev de Merly de le régler."
+    "Dans « Mes sources », tu notes tes recherches (poste, lieu) et tu choisis tes sites dans l'annuaire ou en collant l'adresse d'une page d'offres : Merly fait un essai et te montre ce qu'il lit.",
+    "« Lancer le plumage » lit tous tes sites, ajoute les nouvelles offres à ta liste et te montre ce qui marche le mieux (poste, site, lieu).",
+    "Gratuit et sans compte. LinkedIn et Indeed sont en option, via ton propre compte Apify (crédit gratuit chaque mois).",
+    "Si un site ne se lit pas, tu peux demander à l'équipe dev de Merly de le régler."
    ],
    "touche": [
     "Internet : les sites d'offres que tu choisis",
+    "Apify, seulement si tu ajoutes ta clé",
     "Ajoute des offres dans Merly"
    ],
    "merly_min": "0.9.2",
-   "taille": 20581,
-   "sha256": "58d1aa6a9e1e5c328ac88f22ac46ddbed06de606df6119184216b75855aaedb6",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.0.0/scrapping-1.0.0.zip"
+   "taille": 158143,
+   "sha256": "5d58fec382cd4ab0136bacc34e490c0cd0d89c8f488e6057bb2133aac53f38c3",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.0/scrapping-1.1.0.zip"
   },
   {
    "id": "juge",

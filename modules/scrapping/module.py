@@ -28,6 +28,11 @@ def _moteur():
     return importlib.import_module(_PAQUET + ".moteur"), importlib.import_module(_PAQUET + ".recettes")
 
 
+def _sous(nom):
+    _moteur()
+    return importlib.import_module(_PAQUET + "." + nom)
+
+
 def _propre(res):
     """Ce que l'interface reçoit : jamais plus que nécessaire."""
     return {k: res.get(k) for k in ("etat", "methode", "site", "etapes", "offres", "total", "raison")}
@@ -50,4 +55,126 @@ def collecter(ctx, url, connus=None):
     return res
 
 
-FONCTIONS = {"tester": tester, "collecter": collecter}
+# ---------- 1.1 : réglages de l'onglet Mes sources (sites, recherches, moments, historique) ----------
+CHAMPS_ETAT = ("sites", "rech", "R", "apJours", "apQuand", "ordre", "parP", "histo", "apify", "dejaVu")
+
+
+def etat(ctx):
+    """Ce que l'ami a réglé. Les clés Apify ne sortent jamais en entier : seulement les 4 derniers signes."""
+    res = {k: ctx.lire(k) for k in CHAMPS_ETAT}
+    res["cles"] = [{"nm": c.get("nm"), "mk": c["cle"][-4:], "reste": c.get("reste"), "max": c.get("max")}
+                   for c in ctx.lire("cles", []) or []]
+    return res
+
+
+def sauver(ctx, donnees):
+    for k, v in (donnees or {}).items():
+        if k in CHAMPS_ETAT:
+            ctx.ecrire(k, v)
+    return True
+
+
+# Sites de l'annuaire qui ne se lisent pas par recette : via Apify (ils bloquent les robots) ou pas encore lisibles.
+AUTRES = [
+    {"id": "linkedin", "nm": "LinkedIn", "u": "https://www.linkedin.com/jobs/", "how": "apify", "k": "Via Apify", "cat": "gen", "d": "Cadres, commerce, export."},
+    {"id": "indeed", "nm": "Indeed", "u": "https://fr.indeed.com/", "how": "apify", "k": "Via Apify", "cat": "gen", "d": "Le plus gros, tous métiers."},
+    {"id": "apec", "nm": "APEC", "u": "https://www.apec.fr/candidat/recherche-emploi.html", "how": "non", "k": "Pas encore lisible", "cat": "gen", "d": "Offres cadres."},
+    {"id": "wttj", "nm": "Welcome to the Jungle", "u": "https://www.welcometothejungle.com/fr/jobs", "how": "non", "k": "Pas encore lisible", "cat": "gen", "d": "Start-up et PME."},
+]
+
+
+def annuaire(ctx):
+    """L'annuaire : les sites que Merly sait lire (recettes), puis ceux via Apify ou pas encore lisibles."""
+    _, r = _moteur()
+    res = [{"id": x["id"], "nm": x.get("nom", x["id"]), "u": x.get("u", ""), "how": "recette" if x.get("recherche") else "auto",
+            "k": x.get("k", "Recette Merly"), "cat": x.get("cat", "gen"), "d": x.get("d", ""), "domaines": x["domaines"],
+            "recherche": bool(x.get("recherche"))} for x in r.charger()]
+    return res + [dict(a) for a in AUTRES]
+
+
+def adresse(ctx, recette_id, poste, lieu):
+    """Adresse de recherche d'un site de l'annuaire pour un métier et un lieu. -> {url, lieu}."""
+    _, r = _moteur()
+    rec = next((x for x in r.charger() if x["id"] == recette_id and x.get("recherche")), None)
+    if not rec:
+        raise RuntimeError("Ce site ne sait pas encore chercher par métier.")
+    url, expl = _sous("lieux").adresse(rec, poste, lieu)
+    return {"url": url, "lieu": expl}
+
+
+def chercher(ctx, recette_id, poste, lieu, connus=None):
+    """Une recherche (métier + lieu) sur un site de l'annuaire."""
+    a = adresse(ctx, recette_id, poste, lieu)
+    res = collecter(ctx, a["url"], connus)
+    res["etapes"] = [[f"Lieu compris : {a['lieu']}", "ok"]] + (res.get("etapes") or [])
+    res["url"] = a["url"]
+    return res
+
+
+def cle_ajouter(ctx, cle):
+    """Vérifie une clé Apify auprès d'Apify puis la garde sur cet ordinateur."""
+    ap = _sous("apify")
+    cle = (cle or "").strip()
+    info = ap.verifier(cle)
+    cles = [c for c in ctx.lire("cles", []) or [] if c["cle"] != cle]
+    cles.append({"nm": f"Compte {len(cles) + 1}", "cle": cle, "reste": info["reste"], "max": info["max"]})
+    ctx.ecrire("cles", cles)
+    return {"mk": cle[-4:], "reste": info["reste"], "max": info["max"]}
+
+
+def cle_retirer(ctx, i):
+    cles = ctx.lire("cles", []) or []
+    if 0 <= int(i) < len(cles):
+        cles.pop(int(i))
+        for n, c in enumerate(cles):
+            c["nm"] = f"Compte {n + 1}"
+        ctx.ecrire("cles", cles)
+    return True
+
+
+def cles_verifier(ctx):
+    """Met à jour le crédit restant de chaque clé. Une clé refusée est signalée, pas effacée."""
+    ap = _sous("apify")
+    cles, res = ctx.lire("cles", []) or [], []
+    for c in cles:
+        try:
+            info = ap.verifier(c["cle"])
+            c["reste"], c["max"], err = info["reste"], info["max"], ""
+        except RuntimeError as e:
+            err = str(e)
+        res.append({"nm": c["nm"], "mk": c["cle"][-4:], "reste": c.get("reste"), "max": c.get("max"), "erreur": err})
+    ctx.ecrire("cles", cles)
+    return res
+
+
+def apify(ctx, site, poste, lieu, maxi=50, depuis="semaine", connus=None):
+    """Une recherche LinkedIn ou Indeed par Apify, avec la première clé qui a encore du crédit."""
+    ap = _sous("apify")
+    cles = [c for c in ctx.lire("cles", []) or [] if (c.get("reste") or 0) > 0.05]
+    if not cles:
+        raise RuntimeError("Aucune clé Apify avec du crédit. Ajoute une clé dans Mes sources, onglet Apify.")
+    if connus is None:
+        connus = [o.get("lien") for o in ctx.offres() if o.get("lien")]
+    connus = set(connus)
+    derniere = None
+    for c in cles:
+        try:
+            offres = ap.collecter(c["cle"], site, poste, lieu, maxi=maxi, depuis=depuis)
+            break
+        except ap.CleRefusee as e:
+            derniere = e
+    else:
+        raise RuntimeError(str(derniere))
+    nouvelles = [o for o in offres if o["lien"] not in connus]
+    try:
+        cles_verifier(ctx)
+    except Exception:  # noqa: BLE001 (le crédit sera relu la prochaine fois)
+        pass
+    return {"etat": "ok" if offres else "vide", "methode": "apify:" + site, "site": site, "total": len(offres),
+            "offres": nouvelles, "raison": "" if offres else "Apify n'a trouvé aucune offre pour cette recherche.",
+            "etapes": [[f"Robot Apify {site} lancé", "ok"], [f"{len(offres)} offres trouvées, {len(nouvelles)} nouvelles", "ok" if offres else "ko"]]}
+
+
+FONCTIONS = {"tester": tester, "collecter": collecter, "etat": etat, "sauver": sauver, "annuaire": annuaire,
+             "adresse": adresse, "chercher": chercher, "cle_ajouter": cle_ajouter, "cle_retirer": cle_retirer,
+             "cles_verifier": cles_verifier, "apify": apify}

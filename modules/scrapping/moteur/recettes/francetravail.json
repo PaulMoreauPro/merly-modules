@@ -1,0 +1,24 @@
+{
+ "id": "francetravail",
+ "nom": "France Travail",
+ "version": 2,
+ "domaines": [
+  "candidat.francetravail.fr"
+ ],
+ "recherche": "https://candidat.francetravail.fr/offres/recherche?motsCles={poste}&lieux={lieu}&tri=1",
+ "lieu": "francetravail",
+ "cartes": {
+  "bloc": "<li data-id-offre=\"[A-Z0-9]+\".*?</li>",
+  "lien": "href=\"(/offres/recherche/detail/[A-Z0-9]+)\"",
+  "t": "class=\"media-heading-title\">(.*?)</span>",
+  "v": "class=\"subtext\">(.*?)</p>",
+  "c": "class=\"contrat visible-xs\">(.*?)</p>",
+  "date": "class=\"date\">(.*?)</p>",
+  "texte": "class=\"description\">(.*?)</p>",
+  "e_avant_lieu": true
+ },
+ "cat": "gen",
+ "d": "Toutes les offres publiques, tous métiers.",
+ "u": "https://candidat.francetravail.fr/offres/recherche",
+ "k": "Service officiel"
+}

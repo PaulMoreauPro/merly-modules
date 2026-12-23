@@ -1,0 +1,17 @@
+{
+ "id": "vitijob",
+ "nom": "Vitijob",
+ "version": 2,
+ "domaines": [
+  "vitijob.com"
+ ],
+ "liens": "/emploi/\\d+/",
+ "page": "page",
+ "employeur": "carte",
+ "recherche": "https://www.vitijob.com/emploi?keyword={poste}&zonegeo={lieu}",
+ "lieu": "vitijob",
+ "cat": "vin",
+ "d": "Vigne, chai, commerce du vin.",
+ "u": "https://www.vitijob.com/",
+ "k": "Recette Merly"
+}
