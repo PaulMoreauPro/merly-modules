@@ -5,6 +5,7 @@ Apify offre 5 $ de crédit gratuit par mois et par compte. Merly ne lance Apify 
 """
 import urllib.parse
 
+from . import ats
 from . import lieux
 from . import reseau
 
@@ -69,9 +70,10 @@ def _champ(it, *noms):
 def _offre(it):
     lien = _champ(it, "link", "jobUrl", "url", "applyUrl")
     lien = lien.split("?")[0] if "linkedin.com" in lien else lien
+    contrat = _champ(it, "jobType", "employmentType")  # souvent en anglais : « Full-time », « Temporary »
     date = _champ(it, "postedAt", "publishedAt", "datePublished", "listedAt")[:10]
     return {"t": _champ(it, "title", "jobTitle", "positionName"), "e": _champ(it, "companyName", "company"),
-            "v": _champ(it, "location", "jobLocation"), "pays": "", "c": _champ(it, "jobType", "employmentType"),
+            "v": _champ(it, "location", "jobLocation"), "pays": "", "c": ats._contrat(contrat), "tp": ats._temps(contrat),
             "lien": lien, "date": date if len(date) == 10 and date[4] == "-" else "",
             "texte": _champ(it, "descriptionText", "description")[:4000]}
 

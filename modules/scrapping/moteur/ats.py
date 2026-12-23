@@ -2,7 +2,7 @@
 
 C'est la partie la plus stable (retours de Crawler et Spider) : ces accès sont faits pour être lus.
 Chaque lecteur renvoie une liste d'offres au format commun :
-  {t: titre, e: employeur, v: ville, pays, c: contrat, lien, date (AAAA-MM-JJ), texte (début de l'annonce)}
+  {t: titre, e: employeur, v: ville, pays, c: contrat, tp: « plein », « partiel » ou vide, lien, date (AAAA-MM-JJ), texte (début de l'annonce)}
 """
 import html
 import re
@@ -26,18 +26,32 @@ def _jour(v):
     return m.group(0) if m else ""
 
 
+def _mots(textes):
+    return re.sub(r"[_\s-]+", " ", " ".join(str(x or "") for x in textes)).lower()
+
+
 def _contrat(*textes):
-    t = " ".join(str(x or "") for x in textes).lower()
-    for motif, c in ((r"\bcdi\b|permanent|full[- ]?time|temps plein", "CDI"), (r"\bcdd\b|fixed[- ]term|temporary", "CDD"),
-                     (r"\bstage\b|intern", "Stage"), (r"altern|apprenti", "Alternance"),
-                     (r"saisonn|seasonal", "Saisonnier"), (r"int[ée]rim|contractor", "Intérim")):
+    """Type de contrat en français, ou vide. « Full-time » n'en dit rien (voir _temps), « Contract » non plus :
+    en anglais, cela peut être un CDD, une mission ou un indépendant."""
+    t = _mots(textes)
+    for motif, c in ((r"\bcdi\b|\bpermanent\b", "CDI"), (r"\bcdd\b|fixed term|\btemporary\b", "CDD"),
+                     (r"\bstage\b|\bstagiaire\b|\bintern(?:ship)?s?\b", "Stage"), (r"altern|apprenti", "Alternance"),
+                     (r"saisonn|\bseasonal\b", "Saisonnier"), (r"int[ée]rim", "Intérim")):
         if re.search(motif, t):
             return c
     return ""
 
 
-def _offre(t, e, v, lien, date="", texte="", c="", pays=""):
-    return {"t": _propre(t)[:200], "e": _propre(e)[:120], "v": _propre(v)[:120], "pays": pays, "c": c,
+def _temps(*textes):
+    """Temps de travail : « plein », « partiel », ou vide si rien n'est dit ou si les deux le sont."""
+    t = _mots(textes)
+    partiel = re.search(r"part ?time|(?:temps|ou) partiel|\bmi temps", t)
+    plein = re.search(r"full ?time|temps (?:plein|complet)|plein temps", t)
+    return "" if bool(partiel) == bool(plein) else "partiel" if partiel else "plein"
+
+
+def _offre(t, e, v, lien, date="", texte="", c="", pays="", tp=""):
+    return {"t": _propre(t)[:200], "e": _propre(e)[:120], "v": _propre(v)[:120], "pays": pays, "c": c, "tp": tp,
             "lien": lien, "date": _jour(date), "texte": _propre(texte)[:TEXTE_MAX]}
 
 
@@ -84,7 +98,7 @@ def greenhouse(jeton, maxi):
         pass
     return [_offre(j.get("title"), nom or _nom(jeton), (j.get("location") or {}).get("name"), j.get("absolute_url"),
                    j.get("first_published") or j.get("updated_at"), html.unescape(j.get("content") or ""),
-                   _contrat(j.get("title")))
+                   _contrat(j.get("title")), tp=_temps(j.get("title")))
             for j in d.get("jobs", [])[:maxi]]
 
 
@@ -99,7 +113,8 @@ def lever(jeton, maxi):
         raise reseau.Introuvable("société inconnue chez Lever")
     return [_offre(j.get("text"), _nom(jeton), (j.get("categories") or {}).get("location"), j.get("hostedUrl"),
                    j.get("createdAt"), j.get("descriptionPlain"),
-                   _contrat((j.get("categories") or {}).get("commitment"), j.get("text")))
+                   _contrat((j.get("categories") or {}).get("commitment"), j.get("text")),
+                   tp=_temps((j.get("categories") or {}).get("commitment"), j.get("text")))
             for j in d[:maxi]]
 
 
@@ -110,7 +125,8 @@ def _nom(jeton):
 def ashby(jeton, maxi):
     d = reseau.ouvrir_json(f"https://api.ashbyhq.com/posting-api/job-board/{jeton}?includeCompensation=true")
     return [_offre(j.get("title"), _nom(jeton), j.get("location"), j.get("jobUrl"), j.get("publishedAt"),
-                   j.get("descriptionPlain"), _contrat(j.get("employmentType"), j.get("title")))
+                   j.get("descriptionPlain"), _contrat(j.get("employmentType"), j.get("title")),
+                   tp=_temps(j.get("employmentType"), j.get("title")))
             for j in d.get("jobs", []) if j.get("isListed", True)][:maxi]
 
 
@@ -119,7 +135,8 @@ def workable(jeton, maxi):
     nom = d.get("name") or jeton
     return [_offre(j.get("title"), nom, j.get("city") or (j.get("locations") or [{}])[0].get("city"),
                    j.get("url") or j.get("shortlink"), j.get("published_on") or j.get("created_at"),
-                   j.get("description"), _contrat(j.get("employment_type"), j.get("title")), j.get("country") or "")
+                   j.get("description"), _contrat(j.get("employment_type"), j.get("title")), j.get("country") or "",
+                   _temps(j.get("employment_type"), j.get("title")))
             for j in d.get("jobs", [])[:maxi]]
 
 
@@ -127,7 +144,8 @@ def recruitee(jeton, maxi):
     d = reseau.ouvrir_json(f"https://{jeton}.recruitee.com/api/offers/")
     return [_offre(j.get("title"), j.get("company_name") or jeton, j.get("city") or j.get("location"),
                    j.get("careers_url"), j.get("published_at") or j.get("created_at"), j.get("description"),
-                   _contrat(j.get("employment_type_code"), j.get("title")), j.get("country") or "")
+                   _contrat(j.get("employment_type_code"), j.get("title")), j.get("country") or "",
+                   _temps(j.get("employment_type_code"), j.get("title")))
             for j in d.get("offers", [])[:maxi]]
 
 
@@ -139,7 +157,8 @@ def smartrecruiters(jeton, maxi):
         res.append(_offre(j.get("name"), (j.get("company") or {}).get("name") or jeton, lieu.get("city"),
                           f"https://jobs.smartrecruiters.com/{jeton}/{j.get('id')}", j.get("releasedDate"), "",
                           _contrat((j.get("typeOfEmployment") or {}).get("label"), j.get("name")),
-                          (lieu.get("country") or "").upper()))
+                          (lieu.get("country") or "").upper(),
+                          _temps((j.get("typeOfEmployment") or {}).get("label"), j.get("name"))))
     return res
 
 
@@ -153,7 +172,8 @@ def workday(jeton, maxi):
         lot = d.get("jobPostings", [])
         for j in lot:
             res.append(_offre(j.get("title"), _nom(tenant), j.get("locationsText"),
-                              f"{hote}/{site}{j.get('externalPath', '')}", "", "", _contrat(j.get("title"))))
+                              f"{hote}/{site}{j.get('externalPath', '')}", "", "", _contrat(j.get("title")),
+                              tp=_temps(j.get("title"))))
         offset += 20
         if not lot or offset >= d.get("total", 0):
             break

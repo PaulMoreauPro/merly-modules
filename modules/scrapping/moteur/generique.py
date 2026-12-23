@@ -185,7 +185,8 @@ def fiches_jsonld(page, url=""):
             ty = " ".join(ty) if isinstance(ty, list) else ty
             o = ats._offre(p.get("title"), org, adr.get("addressLocality"), p.get("url") or url,
                            p.get("datePosted"), p.get("description"), ats._contrat(ty, p.get("title")),
-                           adr.get("addressCountry") if isinstance(adr.get("addressCountry"), str) else "")
+                           adr.get("addressCountry") if isinstance(adr.get("addressCountry"), str) else "",
+                           ats._temps(ty, p.get("title")))
             o["fin"] = ats._jour(p.get("validThrough"))
             ident = p.get("identifier")
             ident = ident.get("value") if isinstance(ident, dict) else ident
@@ -286,6 +287,8 @@ def detail(url_offre, lignes, titre_lien, site, recette=None):
         o["e"] = employeur_carte(lignes, o) or o.get("e", "")
     if not o["c"]:
         o["c"] = ats._contrat(" ".join(lignes))
+    if not o["tp"]:
+        o["tp"] = ats._temps(" ".join(lignes))
     return o, raison
 
 
@@ -331,6 +334,6 @@ def cartes(url, page, regle):
             x = re.match(r"^(.*?) - ((?:\d[\dAB]?|\d{3}) - .*)$", v)
             if x:
                 e, v = x.group(1), x.group(2)
-        res.append({"t": champ["t"], "e": e, "v": v, "pays": "", "c": champ.get("c", ""),
+        res.append({"t": champ["t"], "e": e, "v": v, "pays": "", "c": champ.get("c", ""), "tp": ats._temps(champ.get("c")),
                     "lien": lien, "date": _date_relative(champ.get("date")), "texte": champ.get("texte", "")})
     return res

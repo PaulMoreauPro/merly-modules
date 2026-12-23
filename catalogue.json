@@ -28,15 +28,13 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "1.1.4",
+   "version": "1.1.5",
    "nouveautes": [
-    "Un plumage lancé par erreur s'arrête avec « Arrêter » : rien n'est ajouté.",
-    "S'il n'y a pas de nouvelle offre, Merly l'affiche : « Rien de nouveau ».",
-    "Si un site ne répond pas, Merly donne la raison et propose d'envoyer un retour à l'équipe dev.",
-    "Nouvel histogramme : pic marqué, moyenne et jour actuel."
+    "Correction de sécurité importante : un texte piégé dans une offre ou une recherche s'affiche comme du texte et ne peut plus s'exécuter.",
+    "Les contrats lus sur les sites sont écrits en français, par exemple « Temps plein »."
    ],
    "etat": "dispo",
-   "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches, sans IA.",
+   "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches.",
    "details": [
     "Dans « Mes sources », tu notes tes recherches (poste, lieu) et tu choisis tes sites dans l'annuaire ou en collant l'adresse d'une page d'offres : Merly fait un essai et te montre ce qu'il lit.",
     "« Lancer le plumage » lit tous tes sites, ajoute les nouvelles offres à ta liste et te montre ce qui marche le mieux (poste, site, lieu).",
@@ -48,10 +46,10 @@
     "Apify, seulement si tu ajoutes ta clé",
     "Ajoute des offres dans Merly"
    ],
-   "merly_min": "0.9.2",
-   "taille": 165478,
-   "sha256": "8f0a75718ffd363684fc8e02863e2440c20f70d8241372a0e852a70b1aeee17e",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.4/scrapping-1.1.4.zip"
+   "merly_min": "0.9.6",
+   "taille": 166108,
+   "sha256": "878e31ad9f4dec19acec558869f3008cfd514f53adcb851fd339a4fe2ca617f2",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.5/scrapping-1.1.5.zip"
   },
   {
    "id": "juge",
@@ -63,7 +61,7 @@
    "details": [
     "Une note de 0 à 100, expliquée aspect par aspect.",
     "Il apprend de tes « Intéressé » et « Pas pour moi ».",
-    "Tout se calcule sur ton ordinateur, sans IA."
+    "Tout se calcule sur ton ordinateur."
    ],
    "touche": [
     "Lit et note tes offres",
