@@ -28,8 +28,13 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "1.1.3",
-   "nouveautes": ["Toutes tes recherches sur les sites gratuits sont lancées à chaque plumage (la limite ne vaut plus que pour Apify).", "Vitijob : une ville compte pour tout son département (« Bordeaux » ne donnait aucune offre).", "Vitijob : la vraie ville de l'offre et son numéro sont lus sur la fiche.", "Les doublons (même titre, employeur et ville) ne sont plus ajoutés.", "Chaque collecte a son numéro du jour, l'histogramme montre toujours 7 jours.", "Bouton « Ajouter un lieu à mes postes » dans Recherches."],
+   "version": "1.1.4",
+   "nouveautes": [
+    "Un plumage lancé par erreur s'arrête avec « Arrêter » : rien n'est ajouté.",
+    "S'il n'y a pas de nouvelle offre, Merly l'affiche : « Rien de nouveau ».",
+    "Si un site ne répond pas, Merly donne la raison et propose d'envoyer un retour à l'équipe dev.",
+    "Nouvel histogramme : pic marqué, moyenne et jour actuel."
+   ],
    "etat": "dispo",
    "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches, sans IA.",
    "details": [
@@ -44,9 +49,9 @@
     "Ajoute des offres dans Merly"
    ],
    "merly_min": "0.9.2",
-   "taille": 164389,
-   "sha256": "f0d98591cd685c0e285c911abe80ef322d7559847c1ceb33bd26d329eb4363dc",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.3/scrapping-1.1.3.zip"
+   "taille": 165478,
+   "sha256": "8f0a75718ffd363684fc8e02863e2440c20f70d8241372a0e852a70b1aeee17e",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.4/scrapping-1.1.4.zip"
   },
   {
    "id": "juge",
