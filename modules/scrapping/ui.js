@@ -255,15 +255,21 @@ async function scDemander(){const t=SCV.test;if(!t)return;
  if(!r||!r.envoye)return;t.envoye=1;if(!SCV.sites.some(s=>s.nm===t.nm&&s.type==="attente"))SCV.sites.push({id:"d"+Date.now().toString(36),nm:t.nm,url:t.url,q:"Pas encore lisible",type:"attente",on:0,etat:["nv","En attente"],neuf:0,jours:{},hist:[],dern:""});scSauver();scSources()}
 
 /* ---------- plumage (simulation) : sites gratuits seulement ---------- */
-function scHisto(h,ap){if(!h.length)return `<div class="k" style="margin-top:14px">Pas encore de plumage.</div>`;
+/* numéro de la collecte du jour (1, 2, 3…) et détecteur de doublons (même titre, employeur et ville) */
+function scColNum(){const j=new Date().toDateString();return 1+SCV.histo.filter(h=>new Date(h.ts).toDateString()===j).length}
+function scCle(o){const n=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\(h\/f\)|\(f\/h\)|h\/f|f\/h/g,"").replace(/[^a-z0-9]+/g," ").trim();return n(o.t)+"|"+n(o.e)+"|"+n(o.v)}
+function scCles0(){const c=new Set();(typeof TOUT!=="undefined"?TOUT:[]).forEach(o=>{c.add(scCle(o));if(o.ref)c.add("ref|"+o.ref)});return c}
+function scDoublons(liste,cles){return liste.filter(o=>{const k=scCle(o),r=o.ref?"ref|"+o.ref:"";if(cles.has(k)||(r&&cles.has(r)))return false;cles.add(k);if(r)cles.add(r);return true})}
+function scH7(s){const J=s.jours||{};return [6,5,4,3,2,1,0].map(i=>{const k=new Date(Date.now()-i*864e5).toISOString().slice(0,10);return J[k]==null?null:J[k]})}
+function scHisto(h,ap){if(!h.some(v=>v!=null))return `<div class="k" style="margin-top:14px">Pas encore de plumage.</div>`;
  const J=["dim","lun","mar","mer","jeu","ven","sam"];const auj=new Date();
- const pl=ap?h.filter(v=>v):h;const moy=pl.reduce((a,b)=>a+b,0)/Math.max(1,pl.length);
+ const pl=h.filter(v=>v!=null&&(!ap||v));if(!pl.length)pl.push(0);const moy=pl.reduce((a,b)=>a+b,0)/Math.max(1,pl.length);
  const mn=Math.min(...pl),mx=Math.max(...pl,1),lo=Math.max(0,mn-.6*(mx-mn)-.15*mx*(mx===mn));
  const H=v=>v?Math.max(6,100*(v-lo)/Math.max(1,mx-lo)):2;
  return `<div class="sc-histo"><span class="moy" style="bottom:calc(32px + (100% - 50px) * ${(H(moy)/100).toFixed(3)})"><em>moy. ${Math.round(moy)}</em></span>${h.map((v,i)=>{const dt=new Date(auj);dt.setDate(auj.getDate()-(h.length-1-i));const a=i===h.length-1;
-  const cl=(!v?(ap?"rien":"z"):v>=moy?"haut":"bas")+(v&&v===mx?" top":"");
-  return `<div class="${a?"auj":""} ${cl}"><span class="v">${v||(ap?"–":0)}</span><span class="b"><i style="height:${H(v)}%;--a:${Math.round(H(v))}%"></i></span><span class="j">${a?"auj.":J[dt.getDay()]}<br>${dt.getDate()}</span></div>`}).join("")}</div>
- <div class="k" style="margin-top:8px">${ap?"Plumé seulement les jours choisis pour Apify. ":""}Ligne pointillée : la moyenne de la semaine. Les meilleurs jours sont soulignés.</div>`}
+  const cl=(v==null?"rien":!v?(ap?"rien":"z"):v>=moy?"haut":"bas")+(v&&v===mx?" top":"");
+  return `<div class="${a?"auj":""} ${cl}"><span class="v">${v==null?"–":v||(ap?"–":0)}</span><span class="b"><i style="height:${H(v)}%;--a:${Math.round(H(v))}%"></i></span><span class="j">${a?"auj.":J[dt.getDay()]}<br>${dt.getDate()}</span></div>`}).join("")}</div>
+ <div class="k" style="margin-top:8px">${ap?"Plumé seulement les jours choisis pour Apify. ":""}« – » : pas de plumage ce jour-là. Ligne pointillée : la moyenne des jours plumés. Les meilleurs jours sont soulignés.</div>`}
 
 function scBarres(l,clic,sel){const mx=Math.max(1,...l.map(x=>x[1]));return l.map(([nm,v,id,sub])=>`<div class="sc-hb ${clic?"cl":""} ${sel&&sel===id?"on":""}" ${clic?`onclick="${clic(id)}"`:""}><span class="nm">${nm}${sub?`<span class="k"> · ${sub}</span>`:""}</span><span class="tr"><i style="width:${100*v/mx}%"></i></span><span class="m">${v}</span></div>`).join("")}
 
@@ -341,7 +347,7 @@ function scDetail(s){const ty=SC_TYPES[s.type];
   <div class="sc-2c">
    <div class="sc-sec"><h4>Ce que ça donne<span>7 derniers jours${s.dur?` · un plumage ≈ ${scDur(s.dur)}`:""}</span></h4>
     <div class="sc-chif"><div><b>${s.total||0}</b>offres en ligne</div><div><b>${s.neuf}</b>nouvelles au dernier plumage</div></div>
-    ${scHisto(s.hist,s.type==="apify")}</div>
+    ${scHisto(scH7(s),s.type==="apify")}</div>
    <div class="sc-sec"><h4>Comment Merly le lit</h4><div style="font-weight:500">${ty[0]}</div><div class="k" style="margin-top:4px;line-height:1.5">${ty[1]}</div>
 </div>
 
@@ -371,9 +377,11 @@ function scDrop(id){if(!SCV.dr||SCV.dr===id)return;const R=scRtri(),i=R.findInde
  SCV.rech=R.concat(SCV.rech.filter(r=>r.retire));const ch=SCV.ordre!=="manuel";SCV.ordre="manuel";SCV.dr=null;scSources();if(ch)toast("Ordre passé sur « Mon ordre » : tu ranges toi-même")}
 function scRliste(){const R=scRtri(),N=scN();const tot=scRA().reduce((a,r)=>a+scTot(r,"f"),0);const ret=SCV.rech.filter(r=>r.retire);
  return `<button class="sc-plus ${SCV.rsel==="add"?"on":""}" onclick="SCV.rsel='add';scSources();setTimeout(()=>sc$('#sc-t')?.focus(),50)"><b>+</b>Ajouter une recherche</button>
+ ${scPostes().length?`<button class="sc-plus" onclick="SCV.rsel='add';scSources();setTimeout(()=>{const e=sc$('#sc-lt');e&&(e.scrollIntoView({block:'center'}),e.focus())},80)"><b>+</b>Ajouter un lieu à mes postes</button>`:""}
  <div class="sc-it ${SCV.rsel==="tout"?"on":""}" onclick="SCV.rsel='tout';SCV.rsite=null;scSources()"><span class="nm">Vue d'ensemble</span><span class="sc-n">${tot} offres</span><span class="k">Ce qui marche le mieux : poste, site, lieu</span></div>
  <div class="sc-gt sc-gt2"><span>Classement · ${SC_ORD[SCV.ordre][0].toLowerCase()}</span><a onclick="SCV.rsel='ordre';scSources()">changer</a></div>
  <div class="sc-metb"><span class="k">Chiffre à droite</span><div class="sc-seg"><button class="${SCV.met!=="t"?"on":""}" onclick="SCV.met='f';scSources()">offres trouvées</button><button class="${SCV.met==="t"?"on":""}" onclick="SCV.met='t';scSources()">% gardées</button></div></div>
+ ${SCV.met==="t"&&!R.some(r=>scTot(r,"g"))?`<div class="k" style="margin:2px 0 10px">Aucune offre plumée n'est encore gardée. Le % se remplit quand tu passes une offre en Intéressé ou plus loin.</div>`:""}
  ${R.map((r,i)=>`<div class="sc-it sc-ri ${SCV.rsel===r.id?"on":""} ${r.pause?"pause":""} ${i<N&&!r.pause?"proch":""}" draggable="true" ondragstart="SCV.dr='${r.id}';this.classList.add('drag')" ondragend="this.classList.remove('drag')" ondragover="event.preventDefault();this.classList.add('cible')" ondragleave="this.classList.remove('cible')" ondrop="scDrop('${r.id}')" onclick="SCV.rsel='${r.id}';SCV.rsite=null;scSources()">
    <span class="nm"><span class="poi" title="Glisse pour changer l'ordre">⋮⋮</span><span class="rg">${i+1}</span>${r.t}</span><span class="sc-n sc-met" title="Clique pour changer de chiffre" onclick="event.stopPropagation();SCV.met=SCV.met==='t'?'f':'t';scSources()">${SCV.met==="t"?scTaux(r)+" %":scTot(r,"f")}</span>
    <span class="k">${r.l} · ${r.d>30?"pas encore plumée":"plumée "+scQuand(r.d)}${i<N&&!r.pause?` · <span class="sc-proch">au prochain plumage</span>`:""}</span></div>`).join("")}
@@ -459,7 +467,7 @@ function scRordre(){const R=scRtri(),N=scN();
  const carte=k=>`<div class="sc-rad ${SCV.ordre===k?"on":""}" onclick="SCV.ordre='${k}';scSources()"><i></i><b>${SC_ORD[k][0]}${SC_ORD[k][2]?` <span class="sc-badge">proposition</span>`:""}</b><span class="k">${SC_ORD[k][1]}</span></div>`;
  return `<h3 class="sc-h3">Ordre et rotation</h3><div class="k" style="font-size:14px">Dans quel ordre Merly cherche tes recherches, et combien à chaque plumage.</div>
  <div class="sc-sec"><h4>Combien par plumage</h4><div class="sc-boite"><div class="sc-li"><div>Recherches à chaque plumage <span class="sc-info" tabindex="0">i<span>Plus il y a de recherches d'un coup, plus le plumage est long et plus les sites risquent de bloquer Merly. Mieux vaut peu à la fois : le classement fait tourner les autres.</span></span>
-   <div class="k">Merly plume les ${SCV.parP} premières du classement. Les suivantes passent aux plumages d'après.</div></div>
+   <div class="k">Pour Apify (payant), Merly plume les ${SCV.parP} premières du classement, les suivantes passent aux plumages d'après. Les sites gratuits plument toutes tes recherches à chaque fois.</div></div>
   <div class="sc-seg">${[["1","1"],["3","3"],["5","5"]].map(([v,n])=>`<button class="${SCV.parP===v?"on":""}" onclick="SCV.parP='${v}';scSources()">${n}</button>`).join("")}</div></div></div></div>
  <div class="sc-sec"><h4>Ordre</h4><div class="sc-rads">${Object.keys(SC_ORD).map(carte).join("")}</div></div>
  <div class="sc-q"><b>Au prochain plumage</b><div style="margin-top:8px;line-height:1.7">${R.slice(0,N).map((r,i)=>`<span class="sc-pil" style="cursor:default">${i+1}. ${r.t} · ${r.l}</span>`).join(" ")}</div>
@@ -475,7 +483,7 @@ function scProg(){return"";const p=SCV.plume;
 function scTete(){const L=scGratuits(),p=SCV.plume,dur=L.reduce((a,x)=>a+(x.dur||0),0),ap=SCV.sites.filter(x=>x.type==="apify"&&x.on&&!x.retire);
  return `<div class="sc-tete"><div><h2>Mes sources</h2>
   <div class="sc-ong"><span class="sc-ob"><button class="${SCV.onglet==="sites"?"on":""}" onclick="SCV.onglet='sites';scSources()">Sites <span>${SCV.sites.filter(x=>!x.retire).length}</span></button>${SCV.bulle===1?`<div class="sc-bulle"><span class="n">1 / 3</span><div><b>Sites</b> : où Merly cherche tes offres. Chaque site montre son état et ce qu'il a rapporté.</div><button class="bt" onclick="SCV.bulle=2;scSources()">Suivant</button></div>`:""}</span><span class="sc-ob"><button class="${SCV.onglet==="rech"?"on":""}" onclick="SCV.onglet='rech';scSources()">Recherches <span>${scRA().length}</span></button>${SCV.bulle===2?`<div class="sc-bulle"><span class="n">2 / 3</span><div><b>Recherches</b> : tes titres de poste. Ajoutes-en pour ratisser plus large, et vois ce que chacun rapporte.</div><button class="bt" onclick="SCV.bulle=3;scSources()">Suivant</button></div>`:""}</span><span class="sc-ob"><button class="${SCV.onglet==="annu"?"on":""}" onclick="SCV.onglet='annu';scSources()">Annuaire <span>${SC_ANN.filter(a=>a.how!=="non").length}</span></button>${SCV.bulle===3?`<div class="sc-bulle"><span class="n">3 / 3</span><div><b>Annuaire</b> : d'autres sites d'emploi, rangés par domaine. Un clic pour les ajouter.</div><button class="bt" onclick="SCV.bulle=0;scSources()">Compris</button></div>`:""}</span></div></div>
-  <div class="act"><div class="k">${p?`<span class="sc-encours"><i class="sc-roue"></i>Plumage en cours… tu peux continuer à utiliser Merly</span>`:`${scDernier()?"Dernier plumage : "+esc(M.quand(scDernier().ts)):"Pas encore de plumage"}${dur?" · dure environ "+scDur(dur):""}`}<br>${L.length} site${L.length>1?"s":""} gratuit${L.length>1?"s":""}${ap.length?` · ${ap.map(x=>x.nm).join(", ")} via Apify ${scApTxt()}`:""} · <a style="text-decoration:underline;cursor:pointer" onclick="scOuvrirReglages()">changer</a></div>
+  <div class="act"><div class="k">${p?`<span class="sc-encours"><i class="sc-roue"></i>Plumage en cours… tu peux continuer à utiliser Merly</span>`:`${scDernier()?"Dernier plumage : "+esc(M.quand(scDernier().ts))+(scDernier().col?" · collecte n°"+scDernier().col+" du jour":""):"Pas encore de plumage"}${dur?" · dure environ "+scDur(dur):""}`}<br>${L.length} site${L.length>1?"s":""} gratuit${L.length>1?"s":""}${ap.length?` · ${ap.map(x=>x.nm).join(", ")} via Apify ${scApTxt()}`:""} · <a style="text-decoration:underline;cursor:pointer" onclick="scOuvrirReglages()">changer</a></div>
   <button class="bt noir gros sc-plumer" ${L.length&&!p?"":"disabled"} onclick="scPlumer()">Lancer le plumage</button></div></div>${scProg()}`}
 
 function scSourcesIn(){const p=scPage();
@@ -548,17 +556,19 @@ async function scPlumer(ids) {
     if (SCV.R.prio === "in") L.sort((a, b) => (b.ann === "indeed") - (a.ann === "indeed")); else if (SCV.R.prio === "li") L.sort((a, b) => (b.ann === "linkedin") - (a.ann === "linkedin"));
   }
   if (!L.length) { toast("Ajoute d'abord un site dans Mes sources"); return; }
-  const recs = scRtri().slice(0, scN()), tot = L.reduce((a, x) => a + (x.dur || 20), 0), avant = SCV.cles.reduce((a, c) => a + (c.reste || 0), 0);
+  const recs = scRtri().filter(r => !r.pause), col = scColNum(), tot = L.reduce((a, x) => a + (x.dur || 20), 0), avant = SCV.cles.reduce((a, c) => a + (c.reste || 0), 0);
   SCV.plume = { L: L.map(x => x.id), faits: [], cur: L[0].id, tot, reste: tot, reduit: 0, neuf: 0 }; scRefresh(); M.balayer(true);
-  let toutes = [], soucis = 0; const now0 = Date.now();
+  let toutes = [], soucis = 0, dbl = 0; const now0 = Date.now(), cles = scCles0();
   try {
     for (let i = 0; i < L.length; i++) {
       const s = L[i], p = SCV.plume; p.cur = s.id; M.progres(i / L.length + .02, `Plumage de ${s.nm}… (${i + 1} sur ${L.length})`); scRefresh();
-      const connus = scConnus(), { res, dur } = await scUnSite(s, s.rech ? recs : [], connus, SC_MAXI[SCV.R.plafond] || 50);
+      const connus = scConnus(), { res, dur } = await scUnSite(s, s.rech ? (s.type === "apify" ? recs.slice(0, scN()) : recs) : [], connus, SC_MAXI[SCV.R.plafond] || 50);
       let neuf = 0, total = 0, ko = 0, raison = "", meth = s.methode || "";
       for (const x of res) {
         if (x.ko) { ko++; raison = x.raison; continue; }
-        const nouv = await M.ajouterOffres(scRecentes(x.ok.offres || []), s.nm);
+        const brut = scRecentes(x.ok.offres || []), garde = scDoublons(brut, cles); dbl += brut.length - garde.length;
+        const nouv = await M.ajouterOffres(garde, s.nm);
+        nouv.forEach(o => { const r = garde.find(g => g.lien === o.lien); if (r && r.ref) o.ref = String(r.ref).slice(0, 40); o.collecte = { n: col, ts: now0 }; });
         nouv.forEach(o => SCV.dejaVu[o.lien] = [x.rid, s.id, Date.now()]);
         toutes.push(...nouv); neuf += nouv.length; total += x.ok.total || 0; meth = x.ok.methode || meth;
         if (x.ok.raison && !(x.ok.total)) raison = x.ok.raison;
@@ -573,11 +583,11 @@ async function scPlumer(ids) {
     }
     if (!apifyMain || !L.some(s => s.type !== "apify")) recs.forEach(r => { if (L.some(s => s.rech)) r.last = now0; });
     await scChargerCles(); const apres = SCV.cles.reduce((a, c) => a + (c.reste || 0), 0);
-    SCV.histo.unshift({ ts: Date.now(), n: toutes.length, sites: L.map(s => s.nm).join(", "), apify: L.some(s => s.type === "apify") ? 1 : 0, cout: Math.max(0, avant - apres) });
-    scSauver(); const ex = await M.enregistrerOffres(toutes); M.progres(null, "Dernier plumage " + M.quand(Date.now()));
+    SCV.histo.unshift({ ts: Date.now(), col, dbl, n: toutes.length, sites: L.map(s => s.nm).join(", "), apify: L.some(s => s.type === "apify") ? 1 : 0, cout: Math.max(0, avant - apres) });
+    scSauver(); const ex = await M.enregistrerOffres(toutes); M.progres(null, "Dernier plumage " + M.quand(Date.now()) + " · collecte n°" + col + " du jour");
     const n = toutes.length;
-    toast(n ? `Plumage terminé : ${n} nouvelle${n > 1 ? "s" : ""} offre${n > 1 ? "s" : ""} dans À voir${ex ? ", les exemples sont partis" : ""}${soucis ? ` · ${soucis} site${soucis > 1 ? "s" : ""} à vérifier` : ""}`
-      : soucis ? `Rien de nouveau · ${soucis} site${soucis > 1 ? "s" : ""} à vérifier dans Mes sources` : "Plumage terminé : rien de nouveau");
+    toast(n ? `Collecte n°${col} du ${new Date().toLocaleDateString("fr-FR")} : ${n} nouvelle${n > 1 ? "s" : ""} offre${n > 1 ? "s" : ""} dans À voir${dbl ? ` · ${dbl} doublon${dbl > 1 ? "s" : ""} ignoré${dbl > 1 ? "s" : ""}` : ""}${ex ? ", les exemples sont partis" : ""}${soucis ? ` · ${soucis} site${soucis > 1 ? "s" : ""} à vérifier` : ""}`
+      : soucis ? `Rien de nouveau · ${soucis} site${soucis > 1 ? "s" : ""} à vérifier dans Mes sources` : `Collecte n°${col} : rien de nouveau${dbl ? ` (${dbl} doublon${dbl > 1 ? "s" : ""} ignoré${dbl > 1 ? "s" : ""})` : ""}`);
   } catch (e) { M.progres(null, "Le plumage a échoué"); toast("Le plumage a échoué : " + e); }
   finally { SCV.plume = null; scRefresh(); }
 }
@@ -611,6 +621,6 @@ M.enregistrer({
   async _tester(u) { await scCharger(); SCV.mode = "plein"; SCV.onglet = "sites"; SCV.sel = "add"; scSources(); const i = sc$("#sc-url"); if (i) i.value = u; return scTester(); },
   _ajouter() { return scAjouter("auto", 0); }
 });
-const EXP = {LIEUX,SCCH,SCD,SCV,SC_ANN,SC_CAPS,SC_CATS,SC_JOURS,SC_ORD,SC_TYPES,majFiltre,sc$,scAide,scAideSite,scAjout,scAjoutAnnu,scAjouter,scAnim,scAnimCle,scAnnu,scApTxt,scApercu,scApifyProposer,scAppPal,scAuj,scBarres,scCalc,scCh,scCharger,scChargerCles,scCleRetirer,scCles,scConnus,scDate,scDemander,scDernier,scDetail,scDol,scDrop,scDur,scEsc,scGarde,scGratuits,scGuide,scHisto,scJour,scJourG,scLieuPlus,scListe,scLp,scLs,scLxAdd,scMini,scMoments,scN,scNorm,scNvR,scOffres,scOuverte,scOuvrir,scOuvrirReglages,scPage,scPal,scPick,scPlumer,scPrem,scPremEssai,scPremFin,scPremPlus,scPremSug,scPremSuite,scPremTitre,scProg,scQuand,scQuandTxt,scR,scRA,scRadd,scRajout,scLieuTous,scLtPick,scPostes,scRecentes,scRdet,scReessai,scRefresh,scReg,scRegScr,scReglages,scRliste,scRordre,scRtout,scRtri,scSauver,scSeg,scSite,scSitesR,scSouci,scSources,scSourcesIn,scSugg,scTape,scTaux,scTest,scTester,scTete,scTot,scUnSite,scUrl,scValider,scVerif,scVerifCle,scVoirOffre};
+const EXP = {LIEUX,SCCH,SCD,SCV,SC_ANN,SC_CAPS,SC_CATS,SC_JOURS,SC_ORD,SC_TYPES,majFiltre,sc$,scAide,scAideSite,scAjout,scAjoutAnnu,scAjouter,scAnim,scAnimCle,scAnnu,scApTxt,scApercu,scApifyProposer,scAppPal,scAuj,scBarres,scCalc,scCh,scCharger,scChargerCles,scCleRetirer,scCles,scConnus,scDate,scDemander,scDernier,scDetail,scDol,scDrop,scDur,scEsc,scGarde,scGratuits,scGuide,scHisto,scJour,scJourG,scLieuPlus,scListe,scLp,scLs,scLxAdd,scMini,scMoments,scN,scNorm,scNvR,scOffres,scOuverte,scOuvrir,scOuvrirReglages,scPage,scPal,scPick,scPlumer,scPrem,scPremEssai,scPremFin,scPremPlus,scPremSug,scPremSuite,scPremTitre,scProg,scQuand,scQuandTxt,scR,scRA,scRadd,scRajout,scLieuTous,scH7,scColNum,scCle,scCles0,scDoublons,scLtPick,scPostes,scRecentes,scRdet,scReessai,scRefresh,scReg,scRegScr,scReglages,scRliste,scRordre,scRtout,scRtri,scSauver,scSeg,scSite,scSitesR,scSouci,scSources,scSourcesIn,scSugg,scTape,scTaux,scTest,scTester,scTete,scTot,scUnSite,scUrl,scValider,scVerif,scVerifCle,scVoirOffre};
 Object.assign(window, EXP);
 })();

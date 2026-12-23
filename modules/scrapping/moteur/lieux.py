@@ -78,6 +78,12 @@ def pour_site(maniere, lieu):
             items = []
         bons = [i for i in items if _norm(i.get("value", "")).startswith(_norm(base))] or items
         bons.sort(key=lambda i: {"r": 0, "d": 1}.get(i.get("typ"), 2))
+        if bons and bons[0].get("typ") == "c":
+            # Vitijob ne cherche que dans la commune exacte (Bordeaux : 0 offre, les vignes sont autour) :
+            # on prend tout le département de la ville.
+            dep = re.search(r"\((\d[\dAB])\)", bons[0].get("value", ""))
+            if dep:
+                return "d" + dep.group(1), 0, f"{bons[0].get('value', base)} : tout le département {dep.group(1)}"
         if bons:
             return str(bons[0].get("id", "")), rayon, bons[0].get("value", base)
         return "", 0, f"« {base} » non reconnu par le site : recherche sans lieu"

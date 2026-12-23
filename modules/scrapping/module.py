@@ -78,11 +78,10 @@ def sauver(ctx, donnees):
 
 # Sites de l'annuaire lus autrement que par une recette : via Apify (ils bloquent les robots) ou par leur API publique.
 # Les sites carrière d'une seule entreprise n'y sont pas : l'ami les ajoute en collant l'adresse de leur page d'offres.
+# VIE et ONU (moteur/apis.py) ne sont plus proposés dans l'annuaire : réservés, à rendre dispo plus tard.
 AUTRES = [
     {"id": "linkedin", "nm": "LinkedIn", "u": "https://www.linkedin.com/jobs/", "how": "apify", "k": "Via Apify", "cat": "gen", "d": "Cadres, commerce, export."},
     {"id": "indeed", "nm": "Indeed", "u": "https://fr.indeed.com/", "how": "apify", "k": "Via Apify", "cat": "gen", "d": "Le plus gros, tous métiers."},
-    {"id": "vie", "nm": "VIE (Business France)", "u": "https://mon-vie-via.businessfrance.fr/offres/recherche", "how": "recette", "k": "Service officiel", "cat": "inter", "d": "Missions de 6 à 24 mois à l'étranger, pour les moins de 29 ans.", "recherche": True},
-    {"id": "onu", "nm": "Nations unies", "u": "https://careers.un.org/", "how": "recette", "k": "Service officiel", "cat": "inter", "d": "Postes ouverts au Secrétariat de l'ONU, partout dans le monde.", "recherche": True},
 ]
 
 

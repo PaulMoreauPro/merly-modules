@@ -187,6 +187,10 @@ def fiches_jsonld(page, url=""):
                            p.get("datePosted"), p.get("description"), ats._contrat(ty, p.get("title")),
                            adr.get("addressCountry") if isinstance(adr.get("addressCountry"), str) else "")
             o["fin"] = ats._jour(p.get("validThrough"))
+            ident = p.get("identifier")
+            ident = ident.get("value") if isinstance(ident, dict) else ident
+            if isinstance(ident, (str, int)) and str(ident).strip():
+                o["ref"] = str(ident).strip()[:40]
             yield o
 
 
@@ -238,6 +242,15 @@ def texte_api(o, recette):
         pass
 
 
+def champ_bloc(page, id_bloc):
+    """Texte court d'un élément de la fiche (ex. la ville affichée), jusqu'à la fin de son bloc."""
+    m = re.search(r'id="' + re.escape(id_bloc) + r'"[^>]*>(.*?)</div>', page, re.S)
+    if not m:
+        return ""
+    t = html.unescape(re.sub(r"<[^>]+>", " ", m.group(1))).replace("\xa0", " ")
+    return re.sub(r"\s+", " ", t).strip()[:120]
+
+
 def detail(url_offre, lignes, titre_lien, site, recette=None):
     """Une offre complète : fiche JobPosting de sa page si possible, sinon la carte de la liste."""
     o, raison = None, ""
@@ -258,6 +271,14 @@ def detail(url_offre, lignes, titre_lien, site, recette=None):
         if len(complet) > len(o.get("texte") or ""):
             o["texte"] = complet[:6000]
     texte_api(o, recette)
+    if recette and recette.get("ville") and not raison:
+        v = champ_bloc(page, recette["ville"])
+        if v:
+            o["v"] = v
+    if recette and recette.get("ref") and not o.get("ref"):
+        m = re.search(recette["ref"], url_offre)
+        if m:
+            o["ref"] = m.group(1)
     if not o["t"]:
         o["t"] = titre_lien or (lignes[0] if lignes else "")
     e = (o.get("e") or "").lower().replace(" ", "").replace("-", "")

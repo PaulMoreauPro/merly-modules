@@ -1,7 +1,7 @@
 {
  "id": "vitijob",
  "nom": "Vitijob",
- "version": 3,
+ "version": 4,
  "domaines": [
   "vitijob.com"
  ],
@@ -15,5 +15,7 @@
  "u": "https://www.vitijob.com/",
  "k": "Recette Merly",
  "texte": "offreTexte",
- "vide": "pas d'offre disponible pour votre recherche"
+ "vide": "pas d'offre disponible pour votre recherche",
+ "ville": "localisationpreview",
+ "ref": "/emploi/(\\d+)/"
 }
