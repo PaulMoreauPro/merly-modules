@@ -13,7 +13,7 @@ import urllib.parse
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 CHAMPS = {"id", "nom", "version", "domaines", "liens", "page", "employeur", "note", "cartes", "recherche", "lieu",
-          "cat", "d", "u", "k"}
+          "cat", "d", "u", "k", "texte", "vide", "texte_api"}
 
 
 def charger(dossier=None):

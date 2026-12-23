@@ -208,6 +208,36 @@ def employeur_carte(lignes, offre):
     return ""
 
 
+def texte_bloc(page, id_bloc):
+    """Texte lisible d'un bloc de la fiche (id HTML donné par la recette), jusqu'à la fin de sa section."""
+    m = re.search(r'id="' + re.escape(id_bloc) + r'"[^>]*>', page)
+    if not m:
+        return ""
+    fin = page.find("</section>", m.end())
+    h = page[m.end(): fin if fin > 0 else m.end() + 30000]
+    h = re.sub(r"<script.*?</script>|<style.*?</style>", "", h, flags=re.S | re.I)
+    h = re.sub(r"<li[^>]*>", "\n- ", h, flags=re.I)
+    h = re.sub(r"<br\s*/?>|</p>|</li>|</div>|</h\d>", "\n", h, flags=re.I)
+    t = html.unescape(re.sub(r"<[^>]+>", "", h)).replace("\xa0", " ")
+    t = re.sub(r"[ \t]+", " ", t)
+    return re.sub(r"\s*\n\s*(\n\s*)*", "\n", t).strip()
+
+
+def texte_api(o, recette):
+    """Description complète lue sur l'adresse publique du site (recette « texte_api »), si elle existe."""
+    api = (recette or {}).get("texte_api")
+    mi = re.search(api["id"], o.get("lien") or "") if api else None
+    if not mi:
+        return
+    try:
+        d = reseau.ouvrir_json(api["url"].format(id=mi.group(1)))
+        complet = "\n\n".join(str(d.get(k) or "").strip() for k in api["champs"] if d.get(k))
+        if len(complet) > len(o.get("texte") or ""):
+            o["texte"] = complet[:6000]
+    except (reseau.Bloque, reseau.Introuvable, OSError, ValueError):
+        pass
+
+
 def detail(url_offre, lignes, titre_lien, site, recette=None):
     """Une offre complète : fiche JobPosting de sa page si possible, sinon la carte de la liste."""
     o, raison = None, ""
@@ -223,6 +253,11 @@ def detail(url_offre, lignes, titre_lien, site, recette=None):
     except reseau.Bloque as e:
         o, raison = ats._offre(titre_lien, "", "", url_offre), e.raison
     o["lien"] = url_offre
+    if recette and recette.get("texte") and not raison:
+        complet = texte_bloc(page, recette["texte"])
+        if len(complet) > len(o.get("texte") or ""):
+            o["texte"] = complet[:6000]
+    texte_api(o, recette)
     if not o["t"]:
         o["t"] = titre_lien or (lignes[0] if lignes else "")
     e = (o.get("e") or "").lower().replace(" ", "").replace("-", "")

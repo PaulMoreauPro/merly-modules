@@ -1,7 +1,7 @@
 {
  "id": "francetravail",
  "nom": "France Travail",
- "version": 2,
+ "version": 3,
  "domaines": [
   "candidat.francetravail.fr"
  ],
@@ -20,5 +20,13 @@
  "cat": "gen",
  "d": "Toutes les offres publiques, tous métiers.",
  "u": "https://candidat.francetravail.fr/offres/recherche",
- "k": "Service officiel"
+ "k": "Service officiel",
+ "texte_api": {
+  "url": "https://candidat.francetravail.fr/api-descriptifoffre/offre/{id}",
+  "id": "/detail/([A-Z0-9]+)",
+  "champs": [
+   "descriptif",
+   "descriptionEntreprise"
+  ]
+ }
 }

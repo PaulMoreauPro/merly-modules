@@ -1,7 +1,7 @@
 {
  "id": "vitijob",
  "nom": "Vitijob",
- "version": 2,
+ "version": 3,
  "domaines": [
   "vitijob.com"
  ],
@@ -13,5 +13,7 @@
  "cat": "vin",
  "d": "Vigne, chai, commerce du vin.",
  "u": "https://www.vitijob.com/",
- "k": "Recette Merly"
+ "k": "Recette Merly",
+ "texte": "offreTexte",
+ "vide": "pas d'offre disponible pour votre recherche"
 }

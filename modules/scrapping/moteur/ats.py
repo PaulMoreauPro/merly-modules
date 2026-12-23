@@ -10,7 +10,7 @@ import urllib.parse
 
 from . import reseau
 
-TEXTE_MAX = 1500
+TEXTE_MAX = 6000
 
 
 def _propre(v):

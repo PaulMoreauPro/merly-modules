@@ -59,6 +59,11 @@ def _lire(url, detail_max, pages_max, recettes, connus=frozenset()):
             res["methode"] = "auto"
         # 2-3. liens d'offres + pages suivantes
         cartes, fiches_liste, adresse, n_page = [], [], finale, 1
+        vide = (recette or {}).get("vide")
+        if vide and vide.lower() in page.lower():
+            et("Le site n'a aucune offre pour cette recherche (il propose d'autres annonces, Merly les ignore)")
+            res["etat"], res["raison"] = "vide", "Le site n'a aucune offre pour cette recherche en ce moment."
+            return res
         while True:
             lot, suivante, fiches = generique.lire_liste(adresse, page, recette)
             nouvelles = [c for c in lot if c[0] not in {x[0] for x in cartes}]
@@ -84,6 +89,10 @@ def _lire(url, detail_max, pages_max, recettes, connus=frozenset()):
         raisons = {}
         if not cartes and fiches_liste:
             res["offres"] = fiches_liste[:detail_max]
+            if (recette or {}).get("texte_api"):
+                for o in res["offres"]:
+                    if o.get("lien") not in connus:
+                        generique.texte_api(o, recette)
         else:
             cartes = [c for c in cartes if c[0] not in connus] if connus else cartes
             if connus and not cartes:
