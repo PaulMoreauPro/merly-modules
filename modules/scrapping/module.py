@@ -4,6 +4,8 @@ L'interface (ui.js) appelle ces fonctions une à une, site par site, pour montre
 Tout se passe sur l'ordinateur de l'ami : Merly lit les pages publiques des sites qu'il a choisis,
 sans compte, sans IA. Rien n'est envoyé ailleurs.
 """
+import base64
+import ctypes
 import importlib
 import importlib.util
 import os
@@ -62,8 +64,8 @@ CHAMPS_ETAT = ("sites", "rech", "R", "apJours", "apQuand", "ordre", "parP", "his
 def etat(ctx):
     """Ce que l'ami a réglé. Les clés Apify ne sortent jamais en entier : seulement les 4 derniers signes."""
     res = {k: ctx.lire(k) for k in CHAMPS_ETAT}
-    res["cles"] = [{"nm": c.get("nm"), "mk": c["cle"][-4:], "reste": c.get("reste"), "max": c.get("max")}
-                   for c in ctx.lire("cles", []) or []]
+    res["cles"] = [{"nm": c.get("nm"), "mk": c.get("mk"), "reste": c.get("reste"), "max": c.get("max")}
+                   for c in _cles(ctx)]
     return res
 
 
@@ -74,12 +76,13 @@ def sauver(ctx, donnees):
     return True
 
 
-# Sites de l'annuaire qui ne se lisent pas par recette : via Apify (ils bloquent les robots) ou pas encore lisibles.
+# Sites de l'annuaire lus autrement que par une recette : via Apify (ils bloquent les robots) ou par leur API publique.
+# Les sites carrière d'une seule entreprise n'y sont pas : l'ami les ajoute en collant l'adresse de leur page d'offres.
 AUTRES = [
     {"id": "linkedin", "nm": "LinkedIn", "u": "https://www.linkedin.com/jobs/", "how": "apify", "k": "Via Apify", "cat": "gen", "d": "Cadres, commerce, export."},
     {"id": "indeed", "nm": "Indeed", "u": "https://fr.indeed.com/", "how": "apify", "k": "Via Apify", "cat": "gen", "d": "Le plus gros, tous métiers."},
-    {"id": "apec", "nm": "APEC", "u": "https://www.apec.fr/candidat/recherche-emploi.html", "how": "non", "k": "Pas encore lisible", "cat": "gen", "d": "Offres cadres."},
-    {"id": "wttj", "nm": "Welcome to the Jungle", "u": "https://www.welcometothejungle.com/fr/jobs", "how": "non", "k": "Pas encore lisible", "cat": "gen", "d": "Start-up et PME."},
+    {"id": "vie", "nm": "VIE (Business France)", "u": "https://mon-vie-via.businessfrance.fr/offres/recherche", "how": "recette", "k": "Service officiel", "cat": "inter", "d": "Missions de 6 à 24 mois à l'étranger, pour les moins de 29 ans.", "recherche": True},
+    {"id": "onu", "nm": "Nations unies", "u": "https://careers.un.org/", "how": "recette", "k": "Service officiel", "cat": "inter", "d": "Postes ouverts au Secrétariat de l'ONU, partout dans le monde.", "recherche": True},
 ]
 
 
@@ -104,6 +107,14 @@ def adresse(ctx, recette_id, poste, lieu):
 
 def chercher(ctx, recette_id, poste, lieu, connus=None):
     """Une recherche (métier + lieu) sur un site de l'annuaire."""
+    apis = _sous("apis")
+    if recette_id in apis.SITES:
+        if connus is None:
+            connus = [o.get("lien") for o in ctx.offres() if o.get("lien")]
+        connus = set(connus)
+        res = _propre(apis.SITES[recette_id](poste, lieu))
+        res["offres"] = [o for o in res["offres"] if o["lien"] not in connus]
+        return res
     a = adresse(ctx, recette_id, poste, lieu)
     res = collecter(ctx, a["url"], connus)
     res["etapes"] = [[f"Lieu compris : {a['lieu']}", "ok"]] + (res.get("etapes") or [])
@@ -111,19 +122,72 @@ def chercher(ctx, recette_id, poste, lieu, connus=None):
     return res
 
 
+# ---------- clés Apify : chiffrées par Windows (DPAPI), lisibles seulement par cette session Windows ----------
+class _Blob(ctypes.Structure):
+    _fields_ = [("cbData", ctypes.c_uint32), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+
+_SEL = b"merly-scrapping-apify"
+
+
+def _dpapi(donnees, chiffrer):
+    if os.name != "nt":
+        raise RuntimeError("Le chiffrement des clés demande Windows.")
+    c32, k32 = ctypes.windll.crypt32, ctypes.windll.kernel32
+    tampon, sel = ctypes.create_string_buffer(donnees, len(donnees)), ctypes.create_string_buffer(_SEL, len(_SEL))
+    entree = _Blob(len(donnees), ctypes.cast(tampon, ctypes.POINTER(ctypes.c_char)))
+    ent = _Blob(len(_SEL), ctypes.cast(sel, ctypes.POINTER(ctypes.c_char)))
+    sortie = _Blob()
+    f = c32.CryptProtectData if chiffrer else c32.CryptUnprotectData
+    if not f(ctypes.byref(entree), None, ctypes.byref(ent), None, None, 0x1, ctypes.byref(sortie)):
+        raise RuntimeError("Windows n'a pas pu " + ("chiffrer" if chiffrer else "déchiffrer") + " la clé Apify : ajoute-la de nouveau.")
+    try:
+        return ctypes.string_at(sortie.pbData, sortie.cbData)
+    finally:
+        k32.LocalFree(sortie.pbData)
+
+
+def _chiffrer(cle):
+    return "dpapi:" + base64.b64encode(_dpapi(cle.encode(), True)).decode()
+
+
+def _clair(c):
+    return _dpapi(base64.b64decode(c["chif"][6:]), False).decode()
+
+
+def _cles(ctx):
+    """Les clés enregistrées. Une clé d'avant la 1.1.1 (en clair) est chiffrée au passage."""
+    cles, change = ctx.lire("cles", []) or [], False
+    for c in cles:
+        if "cle" in c:
+            k = c.pop("cle")
+            c["chif"], c["mk"] = _chiffrer(k), k[-4:]
+            change = True
+    if change:
+        ctx.ecrire("cles", cles)
+    return cles
+
+
 def cle_ajouter(ctx, cle):
-    """Vérifie une clé Apify auprès d'Apify puis la garde sur cet ordinateur."""
+    """Vérifie une clé Apify auprès d'Apify puis la garde chiffrée sur cet ordinateur."""
     ap = _sous("apify")
     cle = (cle or "").strip()
     info = ap.verifier(cle)
-    cles = [c for c in ctx.lire("cles", []) or [] if c["cle"] != cle]
-    cles.append({"nm": f"Compte {len(cles) + 1}", "cle": cle, "reste": info["reste"], "max": info["max"]})
+    cles = []
+    for c in _cles(ctx):
+        try:
+            if _clair(c) == cle:
+                continue
+        except RuntimeError:
+            pass
+        cles.append(c)
+    cles.append({"nm": f"Compte {len(cles) + 1}", "chif": _chiffrer(cle), "mk": cle[-4:], "reste": info["reste"], "max": info["max"]})
     ctx.ecrire("cles", cles)
     return {"mk": cle[-4:], "reste": info["reste"], "max": info["max"]}
 
 
 def cle_retirer(ctx, i):
-    cles = ctx.lire("cles", []) or []
+    cles = _cles(ctx)
     if 0 <= int(i) < len(cles):
         cles.pop(int(i))
         for n, c in enumerate(cles):
@@ -135,14 +199,14 @@ def cle_retirer(ctx, i):
 def cles_verifier(ctx):
     """Met à jour le crédit restant de chaque clé. Une clé refusée est signalée, pas effacée."""
     ap = _sous("apify")
-    cles, res = ctx.lire("cles", []) or [], []
+    cles, res = _cles(ctx), []
     for c in cles:
         try:
-            info = ap.verifier(c["cle"])
+            info = ap.verifier(_clair(c))
             c["reste"], c["max"], err = info["reste"], info["max"], ""
         except RuntimeError as e:
             err = str(e)
-        res.append({"nm": c["nm"], "mk": c["cle"][-4:], "reste": c.get("reste"), "max": c.get("max"), "erreur": err})
+        res.append({"nm": c["nm"], "mk": c.get("mk"), "reste": c.get("reste"), "max": c.get("max"), "erreur": err})
     ctx.ecrire("cles", cles)
     return res
 
@@ -150,7 +214,7 @@ def cles_verifier(ctx):
 def apify(ctx, site, poste, lieu, maxi=50, depuis="semaine", connus=None):
     """Une recherche LinkedIn ou Indeed par Apify, avec la première clé qui a encore du crédit."""
     ap = _sous("apify")
-    cles = [c for c in ctx.lire("cles", []) or [] if (c.get("reste") or 0) > 0.05]
+    cles = [c for c in _cles(ctx) if (c.get("reste") or 0) > 0.05]
     if not cles:
         raise RuntimeError("Aucune clé Apify avec du crédit. Ajoute une clé dans Mes sources, onglet Apify.")
     if connus is None:
@@ -159,7 +223,7 @@ def apify(ctx, site, poste, lieu, maxi=50, depuis="semaine", connus=None):
     derniere = None
     for c in cles:
         try:
-            offres = ap.collecter(c["cle"], site, poste, lieu, maxi=maxi, depuis=depuis)
+            offres = ap.collecter(_clair(c), site, poste, lieu, maxi=maxi, depuis=depuis)
             break
         except ap.CleRefusee as e:
             derniere = e

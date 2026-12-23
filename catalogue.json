@@ -28,7 +28,7 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "1.1.0",
+   "version": "1.1.1",
    "etat": "dispo",
    "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches, sans IA.",
    "details": [
@@ -43,9 +43,9 @@
     "Ajoute des offres dans Merly"
    ],
    "merly_min": "0.9.2",
-   "taille": 158143,
-   "sha256": "5d58fec382cd4ab0136bacc34e490c0cd0d89c8f488e6057bb2133aac53f38c3",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.0/scrapping-1.1.0.zip"
+   "taille": 161662,
+   "sha256": "f20377410987883cf4edddd722416c2bf6e34ba3b9a61ce5cd7a1ef7926590c8",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.1/scrapping-1.1.1.zip"
   },
   {
    "id": "juge",

@@ -42,7 +42,7 @@ def _attendre(hote):
         _dernier[hote] = time.monotonic()
 
 
-def ouvrir(url, donnees=None, json_corps=None, delai=15, max_octets=4_000_000):
+def ouvrir(url, donnees=None, json_corps=None, delai=15, max_octets=4_000_000, entetes_en_plus=None):
     """Renvoie (texte, url_finale). Lève Bloque, Introuvable ou OSError (pas d'internet, délai...)."""
     hote = urllib.parse.urlsplit(url).hostname or ""
     _attendre(hote)
@@ -55,6 +55,7 @@ def ouvrir(url, donnees=None, json_corps=None, delai=15, max_octets=4_000_000):
         entetes["Accept"] = "application/json"
     elif donnees is not None:
         corps = urllib.parse.urlencode(donnees).encode()
+    entetes.update(entetes_en_plus or {})
     req = urllib.request.Request(url, data=corps, headers=entetes)
     try:
         with urllib.request.urlopen(req, timeout=delai) as r:

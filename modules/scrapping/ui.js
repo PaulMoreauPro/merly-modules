@@ -74,7 +74,8 @@ var SC_TYPES={recette:["Recette Merly","Ce site a été réglé à la main : la 
  direct:["Lecture directe","Ce site utilise un logiciel de recrutement connu : Merly lit ses offres directement, c'est le plus solide."],
  apify:["Via Apify","Ce site bloque les robots : Merly passe par ton compte Apify pour le lire."],
  attente:["En attente","Merly ne sait pas encore lire ce site. Tu seras prévenu quand il sera prêt."]};
-var SC_CATS={gen:"Sites généralistes",vin:"Vin et vigne",agri:"Agriculture",nrj:"Énergie"};
+var SC_CATS={gen:"Sites généralistes",vin:"Vin et vigne",inter:"International"};
+function scCatsPleines(){return Object.keys(SC_CATS).filter(c=>SC_ANN.some(a=>a.cat===c))}
 var LIEUX=["Bordeaux","Bordeaux et alentours (30 km)","Gironde","Nouvelle-Aquitaine","Libourne","Saint-Émilion","Pessac","Mérignac","Paris","Île-de-France","Lyon","Marseille","Toulouse","Nantes","France","Europe","Espagne","États-Unis","Canada"];
 var SC_ORD={garde:["Les plus gardées d'abord","Celles dont tu gardes le plus d'offres passent devant. Le pourcentage à côté de chaque recherche dit quelle part de ses offres tu as gardée.",0],
  trouve:["Le plus d'offres d'abord","Celles qui ramènent le plus d'offres passent devant, gardées ou non.",0],
@@ -119,11 +120,11 @@ var SCCH=[];
 function scAnnu(){const mien=nm=>SCV.sites.some(s=>s.nm===nm&&!s.retire&&s.type!=="attente");
  const carte=a=>{const non=a.how==="non",deja=mien(a.nm),ch=SCCH.includes(a.nm);
   return `<div class="sc-ac ${ch?"on":""} ${non||deja?"off":""}" onclick="${non||deja?"":`scCh('${scEsc(a.nm)}')`}"><span class="cb">${deja?"✓":ch?"✓":""}</span>
-   <span><b>${a.nm}</b><span class="k">${a.d}</span>${a.u?`<a class="sc-voir" href="${a.u}" target="_blank" onclick="event.stopPropagation()">Voir le site ↗</a>`:`<span class="sc-voir k">site d'exemple</span>`}</span>
+   <span><b>${a.nm}</b><span class="k">${a.d}</span>${a.u?`<a class="sc-voir" href="#" onclick="event.preventDefault();event.stopPropagation();scVoirOffre('${esc(a.u)}')">Voir le site ↗</a>`:`<span class="sc-voir k">site d'exemple</span>`}</span>
    <span class="sc-etat ${deja?"ok":non?"at":a.how==="apify"?"nv":""}">${deja?"déjà dans tes sites":non?"pas encore lisible":a.how==="apify"?"via Apify":a.k.toLowerCase()}</span></div>`};
  const ap=SCCH.some(n=>SC_ANN.find(a=>a.nm===n).how==="apify");
  return `<div class="sc-d-in"><h3 class="sc-h3">L'annuaire</h3><div class="k" style="font-size:14px">Les sites que Merly sait déjà lire. Va voir à quoi ils ressemblent, puis coche ceux qui te conviennent : Merly y cherchera tes ${scRA().length} recherches.</div>
- ${Object.keys(SC_CATS).map(c=>`<div class="sc-sec"><h4>${SC_CATS[c]}<span>${SC_ANN.filter(a=>a.cat===c).length} sites</span></h4><div class="sc-2c">${SC_ANN.filter(a=>a.cat===c).map(carte).join("")}</div></div>`).join("")}
+ ${scCatsPleines().map(c=>`<div class="sc-sec"><h4>${SC_CATS[c]}<span>${SC_ANN.filter(a=>a.cat===c).length} site${SC_ANN.filter(a=>a.cat===c).length>1?"s":""}</span></h4><div class="sc-2c">${SC_ANN.filter(a=>a.cat===c).map(carte).join("")}</div></div>`).join("")}
  <div class="sc-q sc-annu-pied"><b>${SCCH.length?SCCH.length+" site"+(SCCH.length>1?"s":"")+" choisi"+(SCCH.length>1?"s":""):"Coche un ou plusieurs sites"}</b>
   ${ap?`<div class="k" style="margin-top:4px">${SCV.apify?"Les sites via Apify utiliseront ton crédit Apify, aux jours choisis.":"Les sites via Apify demandent un compte Apify gratuit : Merly te guidera."}</div>`:""}
   <div class="k" style="margin-top:4px">Ton site n'y est pas ? <a style="text-decoration:underline;cursor:pointer;color:var(--ink)" onclick="SCV.onglet='sites';SCV.sel='add';scSources()">Colle son adresse</a>.</div>
@@ -223,7 +224,7 @@ function scPrem(){const P=SCV.prem,et=P.et,ef=[1,2,2,3,4][et],
   const ok=P.choix&&(P.choix.startsWith("lien:")||SC_ANN.some(a=>a.nm===P.choix&&a.how!=="non"));
   return `<div class="sc-corps seul"><div class="sc-d"><div class="sc-d-in sc-prem">${fil}
    <h3 class="sc-h3">Choisis un site !</h3><div class="k" style="font-size:14px">Un seul pour commencer : Merly fait un essai avec. Tu pourras en ajouter d'autres ensuite.</div>
-   ${haut}${Object.keys(SC_CATS).map(c=>{const L=SC_ANN.filter(a=>a.cat===c&&a.how!=="non"&&a.nm!==tr?.nm);return L.length?`<div class="sc-sec"><h4>${SC_CATS[c]}</h4><div class="sc-2c">${L.map(ann).join("")}</div></div>`:""}).join("")}
+   ${haut}${scCatsPleines().map(c=>{const L=SC_ANN.filter(a=>a.cat===c&&a.how!=="non"&&a.nm!==tr?.nm);return L.length?`<div class="sc-sec"><h4>${SC_CATS[c]}</h4><div class="sc-2c">${L.map(ann).join("")}</div></div>`:""}).join("")}
    <div class="sc-q sc-annu-pied"><b>${ok?(P.choix.startsWith("lien:")?"Ton lien":P.choix)+" choisi":"Choisis un site"}</b><div class="k" style="margin-top:4px">Les autres, tu les ajouteras plus tard dans « Ajouter un site ».</div>
     <div class="bts"><button class="bt noir" ${ok?"":"disabled"} onclick="scPremEssai()">Essayer ce site</button><button class="bt" onclick="SCV.prem.et=1;scSources()">Retour</button></div></div></div></div></div>`}
  if(!SCV.test){P.et=2;return scPrem()}
