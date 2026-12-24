@@ -55,18 +55,24 @@
    "id": "juge",
    "nom": "Juge",
    "categorie": "trier",
-   "version": "",
-   "etat": "bientot",
+   "version": "1.0.0",
+   "etat": "dispo",
    "description": "Note chaque offre selon ce qui compte pour toi, et range celles qui ne te vont pas.",
    "details": [
     "Une note de 0 à 100, expliquée aspect par aspect.",
     "Il apprend de tes « Intéressé » et « Pas pour moi ».",
+    "Au départ, il n'écarte rien : c'est toi qui choisis ce qui compte et ce qui est rédhibitoire.",
+    "Une offre écartée reste visible, avec sa raison, et se remet en un clic. Pour une entreprise en liste noire, tu la retires de la liste.",
     "Tout se calcule sur ton ordinateur."
    ],
    "touche": [
     "Lit et note tes offres",
-    "N'utilise pas internet"
-   ]
+    "N'utilise pas internet, sauf si tu envoies un avis à l'équipe dev de Merly : tu vois avant ce qui part"
+   ],
+   "merly_min": "0.9.6",
+   "taille": 543229,
+   "sha256": "960fc3b6836e6a720d28f883ca1e82a9c24728857d86621ab982d9543b449cef",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.0.0/juge-1.0.0.zip"
   },
   {
    "id": "cv-lettre",

@@ -1,0 +1,7 @@
+{
+ "id": "juge",
+ "nom": "Juge",
+ "version": "1.0.0",
+ "merly_min": "0.9.6",
+ "description": "Note chaque offre selon ce qui compte pour toi, et range celles qui ne te vont pas."
+}

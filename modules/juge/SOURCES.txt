@@ -1,0 +1,4 @@
+communes.txt : communes de France (nom, département, région, position, population).
+Source : API Découpage administratif, https://geo.api.gouv.fr (données Insee et IGN).
+Données récupérées le 23 décembre 2026, sous Licence Ouverte (Etalab) : https://www.etalab.gouv.fr/licence-ouverte-open-licence
+Seuls les champs utiles ont été gardés.
