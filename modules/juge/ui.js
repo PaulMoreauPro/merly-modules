@@ -59,8 +59,16 @@ const ecartee = o => !o.exemple && !traitee(o) && triee(o) && !!(J.v[o.id] && J.
 function poser() { for (const o of TOUT) { if (o.exemple) continue; const v = triee(o) || traitee(o) ? J.v[o.id] : null; o.n = v ? v.n : null; o.a = v && v.n != null ? v.a : null; o.rq = v ? v.rq : []; } }
 const nu = o => o && !o.exemple ? Object.assign({}, o, { n: null, a: null, rq: [] }) : o;
 async function noter(ids) { Object.assign(J.v, await appel("juger", ids || null)); poser(); }
-async function recharger() { J.e = await appel("etat"); }
-function afficher() { poser(); const o = LISTE[SEL]; filtrerVue(); const i = LISTE.indexOf(o); SEL = i >= 0 ? i : Math.max(0, Math.min(SEL, LISTE.length - 1));
+/* un « pourquoi » tapé mais pas encore écrit dans la base reste celui qu'on montre */
+async function recharger() { const e = await appel("etat"); Object.assign(e.pq, enVol, enAttente); J.e = e; }
+/* ce que la fiche ouverte montre du Juge : redessinée après un tri seulement si ça a changé, et si on n'y écrit pas */
+let ficheVue = null;
+const vuDe = o => o && !o.exemple ? JSON.stringify([o.id, o.n, o.a, triee(o) || traitee(o), ecartee(o)]) : null;
+function afficher() { poser();
+  if (M.rafraichir) { if ($(".cols").classList.contains("en-page")) compteurs(); else { M.rafraichir(); if (vuDe(LISTE[SEL]) !== ficheVue) M.ficheAJour(); }
+    if (ouverte()) M.sansPerdre(document.getElementById("page"), rendre); return; }
+  /* Merly d'avant la 0.9.8 */
+  const o = LISTE[SEL]; filtrerVue(); const i = LISTE.indexOf(o); SEL = i >= 0 ? i : Math.max(0, Math.min(SEL, LISTE.length - 1));
   if ($(".cols").classList.contains("en-page")) compteurs(); else tout(); if (ouverte()) rendre(); }
 
 /* ---------- la page ---------- */
@@ -272,18 +280,18 @@ const ACTES = {
 function clic(ev) { if (!MODULES.juge) return; const m = ev.target; if (m.classList && m.classList.contains("ju-mod")) return m.remove(); const b = m.closest && m.closest("[data-a]"); if (!b || !b.closest("#page,.ju-mod,#fiche")) return;
   if (b.closest("#page") && !ouverte()) return; if (b.closest("#fiche") && !b.closest(".ju-entb,.ju-ec")) return;
   const f = Object.prototype.hasOwnProperty.call(ACTES, b.dataset.a) && ACTES[b.dataset.a]; if (f) f(b.dataset.x, b); }
-let tP; const enAttente = {};
-function vider() { clearTimeout(tP); const L = Object.entries(enAttente); L.forEach(([id]) => delete enAttente[id]); return Promise.all(L.map(([id, t]) => appel("pourquoi", id, t))); }
+let tP; const enAttente = {}, enVol = {};
+function vider() { clearTimeout(tP); const L = Object.entries(enAttente); L.forEach(([id, t]) => { delete enAttente[id]; enVol[id] = t; }); return Promise.all(L.map(([id, t]) => appel("pourquoi", id, t).finally(() => { if (enVol[id] === t) delete enVol[id]; }))); }
 function saisie(ev) { const i = ev.target; if (!J.e || !i.dataset) return;
   if (i.id === "ju-pq") { i.style.height = "auto"; i.style.height = i.scrollHeight + "px"; J.e.pq[i.dataset.o] = i.value; enAttente[i.dataset.o] = i.value; clearTimeout(tP); tP = setTimeout(() => vider().catch(rate), 700); }
   else if (i.id === "ju-envq") { J.envQ = i.value; rendre(); focus("ju-envq"); } else if (i.id === "ju-env-t") J.retour = i.value; else if (i.dataset.com) J.com[i.dataset.com] = i.value; }
-function change(ev) { const i = ev.target; if (!J.e || !i.dataset) return;
+function change(ev) { const i = ev.target; if (!J.e || !i.dataset) return; if (i.id === "ju-pq") { vider().catch(rate); return; } /* zone quittée : écrit tout de suite */
   if (i.dataset.val) { const [k, f] = i.dataset.val.split("|"), t = i.value.replace(/[\s\u00a0\u202f€]/g, "").replace(",", "."), n = t === "" ? null : Number(t); if (n !== null && !(n >= 0)) { toast("Écris un nombre"); i.value = vide(asp(k)[f]) ? "" : asp(k)[f]; return; } asp(k)[f] = n; reglage(false); }
   else if (i.id === "ju-ville") { asp("lieu").ville = i.value.trim(); reglage(false); verifierVille(); } else if (i.dataset.inc) J.inc[i.dataset.inc] = i.checked ? 1 : 0; }
 function touche(ev) { if (ev.key === "Escape") { const m = $(".ju-mod"); if (m) m.remove(); return; } if (ev.key !== "Enter") return; const i = ev.target.id; if (i === "ju-met") plusMetier(); else if (i === "ju-fav" || i === "ju-noir") plusEnt(i.slice(3)); else if (i === "ju-ville") ev.target.blur(); }
 
 /* ---------- sur la fiche d'une offre ---------- */
-function surFiche() { const o = LISTE[SEL], el = document.getElementById("fiche"); if (!J.e || !o || !el || o.exemple) return;
+function surFiche() { const o = LISTE[SEL], el = document.getElementById("fiche"); ficheVue = J.e ? vuDe(o) : null; if (!J.e || !o || !el || o.exemple) return;
   const q = el.querySelector(".f-hd .qui"), f = J.e.regl.fav.some(x => meme(x, o.e)), n = J.e.regl.noir.some(x => meme(x, o.e));
   if (q && o.e && o.e !== "Entreprise non précisée" && !el.querySelector(".ju-entb")) { q.insertAdjacentHTML("beforebegin", `<div class="ju-entl"><span class="ju-entb"><button class="${f ? "fav" : ""}" data-a="marque" data-x="fav" title="${f ? "Favorite · clique pour retirer" : "Entreprise favorite"}"><svg viewBox="0 0 20 20" fill="${f ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 2.6l2.3 4.7 5.1.7-3.7 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1L2.6 8l5.1-.7z"/></svg></button><button class="${n ? "noir" : ""}" data-a="marque" data-x="noir" title="${n ? "Liste noire · clique pour retirer" : "Liste noire : toujours écartée"}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M5.1 14.9l9.8-9.8"/></svg></button></span></div>`); const l = el.querySelector(".ju-entl"); l.appendChild(q); q.style.marginTop = "0"; }
   if (ecartee(o)) { const e = J.v[o.id].ec; el.querySelector(".f-hd").insertAdjacentHTML("afterend", `<div class="ju-ec"><span><b>Écartée par le tri.</b> ${esc(e[0])}${e[2] ? ` : <span class="ju-cit">« ${txt(e[2])} »</span>` : ""}</span>${btRemettre(o.id)}</div>`); }

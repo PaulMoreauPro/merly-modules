@@ -6,10 +6,12 @@ sans compte, sans IA. Rien n'est envoyé ailleurs.
 """
 import base64
 import ctypes
+import hashlib
 import importlib
 import importlib.util
 import os
 import sys
+import time
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 _PAQUET = "merly_scrapping_moteur"
@@ -58,7 +60,7 @@ def collecter(ctx, url, connus=None):
 
 
 # ---------- 1.1 : réglages de l'onglet Mes sources (sites, recherches, moments, historique) ----------
-CHAMPS_ETAT = ("sites", "rech", "R", "apJours", "apQuand", "ordre", "parP", "histo", "apify", "dejaVu")
+CHAMPS_ETAT = ("sites", "rech", "R", "apJours", "apQuand", "ordre", "parP", "histo", "apify", "dejaVu", "passe", "apEssai", "arretLe")
 
 
 def etat(ctx):
@@ -210,24 +212,105 @@ def cles_verifier(ctx):
     return res
 
 
-def apify(ctx, site, poste, lieu, maxi=50, depuis="semaine", connus=None):
-    """Une recherche LinkedIn ou Indeed par Apify, avec la première clé qui a encore du crédit."""
+# Robots Apify en route : la clé (chiffrée) reste ici, l'interface ne connaît que le numéro du robot.
+_ROBOTS = {}
+_FIN = ("SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT")
+_FERME = {"oui": False, "lancements": 0}
+
+
+def _marque(c):
+    """Reconnaît une clé enregistrée sans rien écrire de la clé."""
+    return hashlib.sha256(c["chif"].encode()).hexdigest()[:12]
+
+
+def _noter(ctx, run, note):
+    """Garde dans la base un robot payé tant que ses offres ne sont pas rangées, au cas où Merly se ferme. Jamais la clé."""
+    ctx.ecrire("robots", {**(ctx.lire("robots") or {}), run: note})
+
+
+def apify_rangees(ctx, runs):
+    """Les offres de ces robots sont dans la base : il n'y a plus rien à reprendre."""
+    ctx.ecrire("robots", {k: v for k, v in (ctx.lire("robots") or {}).items() if k not in set(runs or [])})
+    return True
+
+
+def apify_lancer(ctx, site, poste, lieu, maxi=50, depuis="semaine", nom=""):
+    """Lance UNE recherche LinkedIn ou Indeed, avec la première clé qui a encore du crédit.
+    On n'essaie la clé suivante que si Apify a refusé la précédente : rien n'a alors été lancé."""
+    if _FERME["oui"]:
+        raise RuntimeError("Merly se ferme.")
+    _FERME["lancements"] += 1
+    try:
+        return _lancer(ctx, site, poste, lieu, maxi, depuis, nom)
+    finally:
+        _FERME["lancements"] -= 1
+
+
+def _lancer(ctx, site, poste, lieu, maxi, depuis, nom):
     ap = _sous("apify")
     cles = [c for c in _cles(ctx) if (c.get("reste") or 0) > 0.05]
     if not cles:
         raise RuntimeError("Aucune clé Apify avec du crédit. Ajoute une clé dans Mes sources, onglet Apify.")
-    if connus is None:
-        connus = [o.get("lien") for o in ctx.offres() if o.get("lien")]
-    connus = set(connus)
     derniere = None
     for c in cles:
         try:
-            offres = ap.collecter(_clair(c), site, poste, lieu, maxi=maxi, depuis=depuis)
+            r = ap.lancer(_clair(c), site, poste, lieu, maxi=maxi, depuis=depuis)
             break
         except ap.CleRefusee as e:
             derniere = e
     else:
         raise RuntimeError(str(derniere))
+    _ROBOTS[r["run"]] = {"chif": c["chif"], "data": r["data"], "site": site, "debut": time.monotonic()}
+    _noter(ctx, r["run"], {"data": r["data"], "site": site, "nom": str(nom or site)[:60], "cle": _marque(c), "quand": int(time.time())})
+    return {"run": r["run"]}
+
+
+def _robot(run):
+    if run not in _ROBOTS:
+        raise RuntimeError("Merly ne suit plus ce robot Apify.")
+    return _ROBOTS[run]
+
+
+def apify_suivre(ctx, run):
+    """-> {"fini"}, avec "trop" quand le délai est dépassé, ou "rate" (une phrase) quand le robot
+    s'est arrêté avant la fin. Dans ces deux cas, appeler apify_finir : ce qui est trouvé est déjà payé."""
+    ap, x = _sous("apify"), _robot(run)
+    try:
+        etat = ap.suivre(_clair(x), run)
+    except ap.CleRefusee as e:  # crédit épuisé ou clé retirée pendant la recherche
+        return {"fini": False, "rate": str(e)}
+    except RuntimeError:  # coupure passagère : le robot tourne toujours, on relit au prochain tour
+        etat = ""
+    if etat == "SUCCEEDED":
+        return {"fini": True}
+    if etat == "TIMED-OUT" or time.monotonic() - x["debut"] > ap.DELAI:
+        x["mort"] = etat == "TIMED-OUT"
+        return {"fini": False, "trop": True}
+    if etat in ("FAILED", "ABORTED"):
+        x["mort"] = True
+        return {"fini": False, "rate": "Le robot Apify a échoué. Merly ne le relance pas, pour garder ton crédit." if etat == "FAILED"
+                else "Le robot Apify a été arrêté avant la fin, depuis Apify ou faute de crédit."}
+    return {"fini": False}
+
+
+def apify_lire(ctx, run, connus=None):
+    """Les offres d'un robot terminé. Lire est gratuit : en cas de coupure, on réessaie deux fois."""
+    ap, x = _sous("apify"), _robot(run)
+    if connus is None:
+        connus = [o.get("lien") for o in ctx.offres() if o.get("lien")]
+    connus, site = set(connus), x["site"]
+    for reste in (2, 1, 0):
+        try:
+            offres = ap.lire(_clair(x), x["data"])
+            break
+        except RuntimeError:
+            if not reste:
+                raise
+    _ROBOTS.pop(run, None)
+    return _resultat(ctx, site, offres, connus)
+
+
+def _resultat(ctx, site, offres, connus):
     nouvelles = [o for o in offres if o["lien"] not in connus]
     try:
         cles_verifier(ctx)
@@ -238,6 +321,82 @@ def apify(ctx, site, poste, lieu, maxi=50, depuis="semaine", connus=None):
             "etapes": [[f"Robot Apify {site} lancé", "ok"], [f"{len(offres)} offres trouvées, {len(nouvelles)} nouvelles", "ok" if offres else "ko"]]}
 
 
+def _stopper(ap, x, run):
+    """Arrête le robot chez Apify. True s'il ne tourne plus."""
+    for _ in range(2):
+        try:
+            ap.arreter(_clair(x), run)
+            return True
+        except RuntimeError:
+            pass
+    try:  # refus d'Apify : le robot était peut-être déjà fini
+        return ap.suivre(_clair(x), run) in _FIN
+    except RuntimeError:
+        return False
+
+
+def apify_finir(ctx, run, connus=None):
+    """Délai dépassé, robot en échec ou « Arrêter » : arrête le robot, puis lit UNE fois ce qu'il avait déjà trouvé (déjà payé).
+    -> {"arrete", "lu"} et, si la lecture a marché, les mêmes champs qu'apify_lire. Ne lance jamais rien."""
+    ap, x = _sous("apify"), _robot(run)
+    if connus is None:
+        connus = [o.get("lien") for o in ctx.offres() if o.get("lien")]
+    arrete = bool(x.get("mort")) or _stopper(ap, x, run)
+    _ROBOTS.pop(run, None)
+    try:
+        offres = ap.lire(_clair(x), x["data"])
+    except RuntimeError:
+        return {"arrete": arrete, "lu": False}
+    return {"arrete": arrete, "lu": True, **_resultat(ctx, x["site"], offres, set(connus))}
+
+
+def fermer(ctx):
+    """Merly se ferme : demander à Apify d'arrêter le robot en route. Ses offres seront lues au prochain démarrage."""
+    _FERME["oui"] = True
+    ap = _sous("apify")
+    while _FERME["lancements"]:  # un lancement attend encore son numéro de robot
+        time.sleep(0.05)
+    for run, x in list(_ROBOTS.items()):
+        if not x.get("mort"):
+            _stopper(ap, x, run)
+
+
+def apify_reprendre(ctx, connus=None):
+    """Au démarrage : lit les offres des robots laissés en route quand Merly s'est fermé. Ne lance jamais rien.
+    -> une entrée par robot, comme apify_finir, avec "run" et "nom". Sans internet, le robot attend le démarrage suivant."""
+    notes = ctx.lire("robots") or {}
+    if not notes:
+        return []
+    ap, cles, res = _sous("apify"), {_marque(c): c for c in _cles(ctx)}, []
+    if connus is None:
+        connus = [o.get("lien") for o in ctx.offres() if o.get("lien")]
+    for run, n in notes.items():
+        if run in _ROBOTS:
+            continue
+        d = {"run": run, "nom": n["nom"], "arrete": True, "lu": False}
+        x = cles.get(n["cle"])
+        if x:
+            try:
+                try:
+                    fini = ap.suivre(_clair(x), run) in _FIN
+                except ap.SansReponse:
+                    raise
+                except RuntimeError:
+                    fini = False
+                d["arrete"] = fini or _stopper(ap, x, run)
+                offres = ap.lire(_clair(x), n["data"])
+                d.update(_resultat(ctx, n["site"], offres, set(connus)), lu=True)
+            except ap.SansReponse:
+                if time.time() - n["quand"] < 7 * 86400:
+                    continue
+            except RuntimeError:
+                pass
+        res.append(d)
+    return res
+
+
 FONCTIONS = {"tester": tester, "collecter": collecter, "etat": etat, "sauver": sauver, "annuaire": annuaire,
              "adresse": adresse, "chercher": chercher, "cle_ajouter": cle_ajouter, "cle_retirer": cle_retirer,
-             "cles_verifier": cles_verifier, "apify": apify}
+             "cles_verifier": cles_verifier, "apify_lancer": apify_lancer, "apify_suivre": apify_suivre,
+             "apify_lire": apify_lire, "apify_finir": apify_finir,
+             "apify_rangees": apify_rangees, "apify_reprendre": apify_reprendre}

@@ -56,7 +56,10 @@ def ouvrir(url, donnees=None, json_corps=None, delai=15, max_octets=4_000_000, e
     elif donnees is not None:
         corps = urllib.parse.urlencode(donnees).encode()
     entetes.update(entetes_en_plus or {})
+    secret = entetes.pop("Authorization", None)
     req = urllib.request.Request(url, data=corps, headers=entetes)
+    if secret:  # une clé ne suit jamais une redirection vers un autre site
+        req.add_unredirected_header("Authorization", secret)
     try:
         with urllib.request.urlopen(req, timeout=delai) as r:
             brut = r.read(max_octets)
