@@ -28,12 +28,10 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "1.1.6",
+   "version": "1.1.7",
    "nouveautes": [
-    "Si un robot Apify échoue, est arrêté ou n'a plus de crédit, les offres déjà trouvées sont gardées.",
-    "Un robot trop long est arrêté, et une collecte n'est jamais relancée toute seule après un arrêt.",
-    "Si tu fermes Merly pendant une collecte Apify, il demande l'arrêt du robot et récupère ses offres au prochain démarrage.",
-    "Le tuto Apify peut être passé, et une collecte qui se termine ne te fait plus perdre ta place."
+    "Tes sites, tes recherches et tes réglages peuvent être exportés et importés avec ton profil (demande Merly 0.9.9).",
+    "Quand tu importes ces réglages, Apify revient à « Quand je clique ». Avec Merly 0.9.9, après un retour à une sauvegarde, aucune collecte Apify ne part toute seule le jour même."
    ],
    "etat": "dispo",
    "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches.",
@@ -49,17 +47,17 @@
     "Ajoute des offres dans Merly"
    ],
    "merly_min": "0.9.8",
-   "taille": 171918,
-   "sha256": "6505d9db4c38ad920ce42b1c2d9429b945cff0c30869eb854f75df3362f0bbc4",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.6/scrapping-1.1.6.zip"
+   "taille": 175970,
+   "sha256": "8dd739072d5634eb59ead24374e29562709d987de39c9d4a665d430031b13652",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.7/scrapping-1.1.7.zip"
   },
   {
    "id": "juge",
    "nom": "Juge",
    "categorie": "trier",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "nouveautes": [
-    "Le texte que tu écris pour le Juge ne disparaît plus et ne revient plus en arrière quand tu changes de zone."
+    "Tes métiers, tes règles et tes phrases pour le Juge peuvent être exportés et importés avec ton profil (demande Merly 0.9.9)."
    ],
    "etat": "dispo",
    "description": "Note chaque offre selon ce qui compte pour toi, et range celles qui ne te vont pas.",
@@ -75,9 +73,9 @@
     "N'utilise pas internet, sauf si tu envoies un avis à l'équipe dev de Merly : tu vois avant ce qui part"
    ],
    "merly_min": "0.9.6",
-   "taille": 543563,
-   "sha256": "8d4e0ea516bc2d946ec16918521ab13e284c04837dcb36ee935bd1efc8e2bb7e",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.0.1/juge-1.0.1.zip"
+   "taille": 546680,
+   "sha256": "e9289c0860f8dd94a63c0632051b75c9ceb662d60376691251efbbebb0742ee2",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.0.2/juge-1.0.2.zip"
   },
   {
    "id": "cv-lettre",
