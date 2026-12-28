@@ -28,10 +28,12 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "1.1.5",
+   "version": "1.1.6",
    "nouveautes": [
-    "Correction de sécurité importante : un texte piégé dans une offre ou une recherche s'affiche comme du texte et ne peut plus s'exécuter.",
-    "Les contrats lus sur les sites sont écrits en français, par exemple « Temps plein »."
+    "Si un robot Apify échoue, est arrêté ou n'a plus de crédit, les offres déjà trouvées sont gardées.",
+    "Un robot trop long est arrêté, et une collecte n'est jamais relancée toute seule après un arrêt.",
+    "Si tu fermes Merly pendant une collecte Apify, il demande l'arrêt du robot et récupère ses offres au prochain démarrage.",
+    "Le tuto Apify peut être passé, et une collecte qui se termine ne te fait plus perdre ta place."
    ],
    "etat": "dispo",
    "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches.",
@@ -46,16 +48,19 @@
     "Apify, seulement si tu ajoutes ta clé",
     "Ajoute des offres dans Merly"
    ],
-   "merly_min": "0.9.6",
-   "taille": 166108,
-   "sha256": "878e31ad9f4dec19acec558869f3008cfd514f53adcb851fd339a4fe2ca617f2",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.5/scrapping-1.1.5.zip"
+   "merly_min": "0.9.8",
+   "taille": 171918,
+   "sha256": "6505d9db4c38ad920ce42b1c2d9429b945cff0c30869eb854f75df3362f0bbc4",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.6/scrapping-1.1.6.zip"
   },
   {
    "id": "juge",
    "nom": "Juge",
    "categorie": "trier",
-   "version": "1.0.0",
+   "version": "1.0.1",
+   "nouveautes": [
+    "Le texte que tu écris pour le Juge ne disparaît plus et ne revient plus en arrière quand tu changes de zone."
+   ],
    "etat": "dispo",
    "description": "Note chaque offre selon ce qui compte pour toi, et range celles qui ne te vont pas.",
    "details": [
@@ -70,9 +75,9 @@
     "N'utilise pas internet, sauf si tu envoies un avis à l'équipe dev de Merly : tu vois avant ce qui part"
    ],
    "merly_min": "0.9.6",
-   "taille": 543229,
-   "sha256": "960fc3b6836e6a720d28f883ca1e82a9c24728857d86621ab982d9543b449cef",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.0.0/juge-1.0.0.zip"
+   "taille": 543563,
+   "sha256": "8d4e0ea516bc2d946ec16918521ab13e284c04837dcb36ee935bd1efc8e2bb7e",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.0.1/juge-1.0.1.zip"
   },
   {
    "id": "cv-lettre",
