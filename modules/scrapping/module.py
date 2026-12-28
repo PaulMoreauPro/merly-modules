@@ -10,8 +10,11 @@ import hashlib
 import importlib
 import importlib.util
 import os
+import re
 import sys
 import time
+from datetime import date, datetime
+from datetime import time as dtime
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 _PAQUET = "merly_scrapping_moteur"
@@ -393,6 +396,200 @@ def apify_reprendre(ctx, connus=None):
                 pass
         res.append(d)
     return res
+
+
+# ---------------------------------------------------------------- profil : ce que Scrapping laisse exporter (merly/profil.py)
+# Reste ici : historique, chiffres des sites et des recherches, liens déjà vus, robots en route.
+_DEPART = {"quand": "demande", "heure": "09:00", "plafond": "0,50 $", "prio": "li", "pauseVide": "3", "pal": 1, "ageMax": "30"}   # SCD dans ui.js
+_VALEURS = {"quand": {"demande": "Quand je clique", "ouverture": "À l'ouverture", "jour": "Chaque jour"}, "plafond": ("0,25 $", "0,50 $", "1 $"),
+            "prio": {"li": "LinkedIn d'abord", "in": "Indeed d'abord", "eg": "Moitié-moitié"}, "pauseVide": ("2", "3", "5"), "pal": {1: "Miel", 3: "Miel et sauge"},
+            "ageMax": {"7": "7 jours", "30": "30 jours", "90": "3 mois", "0": "toutes"}}
+_ORDRE = {"garde": "Les plus gardées d'abord", "trouve": "Le plus d'offres d'abord", "tour": "Chacune son tour", "manuel": "Mon ordre",
+          "nouv": "Nouvelles d'abord", "mix": "Mélange"}
+_PARP = ("1", "3", "5", "toutes")
+_TYPES = ("recette", "auto", "direct", "apify", "attente")
+_JOURS = ("dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi")
+_ID = r"[A-Za-z0-9][A-Za-z0-9_-]{0,59}"
+PROFIL = {"format": 1, "cles": ("sites", "rech", "R", "ordre", "parP", "apJours", "apQuand"),
+          "fixes": {*_TYPES, *_ORDRE, *_PARP, *(x for V in _VALEURS.values() for x in V if isinstance(x, str)), "main", "jours"}}
+
+
+def _sans_site(n, pourquoi):
+    return [f"{n} site{'s' if n > 1 else ''} {pourquoi}"] if n else []
+
+
+def _ou(r):
+    return re.sub(r"(?i)\s*et alentours.*$", "", str(r.get("l") or ""))
+
+
+def profil_lire(ctx, p):
+    sites, rate = [], 0
+    for s in ctx.lire("sites") or []:
+        if s.get("retire"):
+            continue
+        try:
+            sites.append(_site({"id": s.get("id"), "ann": s.get("ann") or None, "url": s.get("url") or None, "nm": p.propre(s.get("nm"), 200),
+                                "type": s.get("type"), "rech": 1 if s.get("rech") else 0, "on": 1 if s.get("on") else 0}, p))
+        except p.Refus:
+            rate += 1
+    rech = [{"t": p.propre(r.get("t"), 200), "l": p.propre(_ou(r), 120), "pause": 1 if r.get("pause") else 0}
+            for r in ctx.lire("rech") or [] if not r.get("retire")]
+    R = {**_DEPART, **{k: v for k, v in (ctx.lire("R") or {}).items() if k in _DEPART and v is not None}}
+    R["pal"] = 3 if str(R["pal"]) == "3" else 1
+    R.update({k: _DEPART[k] for k in _VALEURS if R[k] not in _VALEURS[k]})   # valeur vide ou inconnue : celle de départ, comme à l'écran
+    if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", str(R["heure"])):
+        R["heure"] = _DEPART["heure"]
+    ordre, par = ctx.lire("ordre"), str(ctx.lire("parP") or "3")
+    return {"sites": sites, "rech": [r for r in rech if r["t"]], "R": R, "ordre": ordre if ordre in _ORDRE else "garde", "parP": par if par in _PARP else "3",
+            "apJours": sorted({j for j in ctx.lire("apJours", [1]) if j in range(7)}),
+            "apQuand": "jours" if ctx.lire("apQuand") == "jours" else "main"}, _sans_site(rate, "à l'adresse inhabituelle")
+
+
+def profil_partager(d, tri):
+    connus, sites, rate = {a["id"]: a for a in annuaire(None)}, [], 0
+    for s in d["sites"]:
+        a = connus.get(s["ann"])
+        if a and s["url"] in (None, a["u"]):                   # site de l'annuaire : rien ne vient de la personne
+            tri.sur(a["id"], a["nm"], a["u"])
+            ok, s = True, {**s, "nm": a["nm"]}
+        else:                                                  # adresse collée : montrée, ou retirée. Jamais coupée, elle ne marcherait plus
+            ok = bool(s["url"]) and tri.libre("Site", f"{s['nm']} : {s['url']}", s["nm"], adresse=s["url"])
+            s = {**s, "ann": a["id"] if a else None}
+            a and tri.sur(a["id"])
+        rate += ok is False
+        if ok:
+            tri.sur(f"s{len(sites) + 1}")
+            sites.append({**s, "id": f"s{len(sites) + 1}"})    # numéro neutre
+    ret = [f"{rate} site{'s' if rate > 1 else ''}"] * bool(rate)
+    lieux = {r["l"] for r in d["rech"] if r["l"]}
+    if lieux:
+        ret.append(f"{len(lieux)} lieu{'x' if len(lieux) > 1 else ''} de recherche")
+    avis = {t: tri.libre("Recherche", t) for t in dict.fromkeys(r["t"] for r in d["rech"])}
+    n = sum(ok is False for ok in avis.values())
+    if n:
+        ret.append(f"{n} métier{'s' if n > 1 else ''} de recherche")
+    # sans les lieux, « Caviste à A » et « Caviste à B » ne font plus qu'une recherche, en pause seulement si les deux l'étaient
+    rech = {}
+    for r in d["rech"]:
+        if avis[r["t"]]:
+            rech.setdefault(r["t"], {"t": r["t"], "l": "", "pause": 1})["pause"] &= r["pause"]
+    d["sites"], d["rech"] = sites, list(rech.values())
+    tri.sur(d["R"]["heure"])
+    return d, ret
+
+
+def _site(s, p):
+    x = {"id": p.motif(p.dico(s).get("id"), _ID), "ann": None if s.get("ann") is None else p.motif(s["ann"], _ID),
+         "url": None if s.get("url") is None else p.adresse(s["url"]), "nm": p.texte(s.get("nm"), 200), "type": p.parmi(s.get("type"), _TYPES),
+         "rech": p.entier(s.get("rech"), 0, 1), "on": p.entier(s.get("on"), 0, 1)}
+    if not x["ann"] and not x["url"]:
+        raise p.Refus("Un site n'a pas d'adresse.")
+    return x
+
+
+def profil_controler(d, p, partage):
+    R = p.dico(d.get("R"))
+    sites = [_site(s, p) for s in p.liste(d.get("sites"), 500)]
+    p.uniques([s["id"] for s in sites])
+    rech = [{"t": p.texte(p.dico(r).get("t"), 200), "l": "" if partage else p.texte(r.get("l"), 120, vide=True), "pause": p.entier(r.get("pause"), 0, 1)}
+            for r in p.liste(d.get("rech"), 500)]
+    return {"sites": sites, "rech": rech, "ordre": p.parmi(d.get("ordre"), _ORDRE), "parP": p.parmi(d.get("parP"), _PARP),
+            "R": {**{k: p.parmi(R.get(k), v) for k, v in _VALEURS.items()}, "heure": p.motif(R.get("heure"), r"(?:[01]\d|2[0-3]):[0-5]\d")},
+            "apJours": p.uniques([p.entier(j, 0, 6) for j in p.liste(d.get("apJours"), 7)]), "apQuand": p.parmi(d.get("apQuand"), ("main", "jours"))}
+
+
+def profil_fusionner(ctx, d, partage):
+    """Remplace les sites et les recherches. Ceux qui sont déjà ici gardent leurs chiffres ; ceux retirés d'ici restent « retirés »."""
+    ici_s, ici_r = ctx.lire("sites") or [], ctx.lire("rech") or []
+    voulus = d["sites"]
+    if partage:                                                # numéros neutres (s1, s2) : même adresse, c'est le site d'ici ; sinon il reçoit un numéro à lui
+        memes, voulus, t0 = {(s.get("url") or None, s.get("ann") or None): s.get("id") for s in ici_s}, [], int(time.time() * 1000)
+        for i, s in enumerate(d["sites"]):
+            voulus.append({**s, "id": memes.pop((s["url"], s["ann"]), None) or f"n{t0:x}p{i}"})
+    par, sites, pris = {s.get("id"): s for s in ici_s}, [], set()
+    for s in voulus:
+        v = par.get(s["id"])
+        if v and (v.get("url") or None, v.get("ann") or None) != (s["url"], s["ann"]):
+            v = None                                           # même numéro, autre site : pas les mêmes chiffres
+        n = dict(v or {"etat": ["nv", "pas encore plumé"], "total": 0, "methode": "", "neuf": 0, "jours": {}, "hist": [], "dur": 0, "dern": "",
+                       "q": ("Avec tes recherches" if s["rech"] else "Page carrière (adresse collée)") + (" · via Apify" if s["type"] == "apify" else "")})
+        n.update(s)
+        n.pop("retire", None)
+        sites.append(n)
+        pris.add(s["id"])
+    sites += [s for s in ici_s if s.get("retire") and s.get("id") not in pris]
+    voulu = d["rech"]
+    if partage:                                                # un profil partagé n'a pas de lieu : les tiens restent
+        lieux = list(dict.fromkeys(_ou(r) for r in ici_r if not r.get("retire") and r.get("l"))) or [""]
+        if len(lieux) * len(voulu) > 100:
+            lieux = lieux[:1]
+        voulu = [{**r, "l": x} for r in voulu for x in lieux]
+    rech, prises = [], set()
+    for i, r in enumerate(voulu):
+        v = next((x for x in ici_r if (x.get("t"), _ou(x)) == (r["t"], r["l"]) and x.get("id") not in prises), None)
+        n = dict(v or {"id": f"r{int(time.time() * 1000):x}p{i}", "d": 99, "nouv": 1, "f": {}, "g": {}})
+        n.update(t=r["t"], l=r["l"], pause=r["pause"])
+        n.pop("retire", None)
+        rech.append(n)
+        prises.add(n["id"])
+    rech += [r for r in ici_r if r.get("retire") and r.get("id") not in prises]
+    # un import ne lance rien : Apify attend un clic, et le plumage gratuit automatique est arrêté jusqu'à la fin de la journée (scMoments, ui.js)
+    soir = int(datetime.combine(date.today(), dtime(23, 59, 59)).timestamp() * 1000)
+    return {"sites": sites, "rech": rech, "R": {**(ctx.lire("R") or {}), **d["R"]}, "ordre": d["ordre"], "parP": d["parP"], "apJours": d["apJours"],
+            "apQuand": "main", "arretLe": soir}
+
+
+def profil_resumer(d):
+    def liste(L, rien):
+        return ", ".join(dict.fromkeys(L)) or rien
+    R, V = d["R"], _VALEURS
+    lieux = [r["l"] for r in d["rech"] if r["l"]]
+    noms = [s["nm"] + (f" ({s['url'].split('://', 1)[1]})" if s["url"] and not s["ann"] else "") + ("" if s["on"] else " (en pause)") for s in d["sites"]]
+    r = [["Métiers", liste([x["t"] + (" (en pause)" if x["pause"] else "") for x in d["rech"]], "aucun")]]
+    if lieux:
+        r.append(["Lieux", liste(lieux, "")])
+    r += [["Sites", f"{len(noms)} : {', '.join(noms)}" if noms else "aucun"],
+          ["Plumage", V["quand"][R["quand"]] + (f", {R['heure']}" if R["quand"] == "jour" else "")],
+          ["Collecte Apify", "Quand je clique" if d["apQuand"] == "main" else "Certains jours : " + liste([_JOURS[j] for j in d["apJours"]], "aucun")],
+          ["Apify, au plus", f"{R['plafond']} par plumage, {V['prio'][R['prio']]}"],
+          ["Ordre des recherches", f"{_ORDRE[d['ordre']]}, {d['parP']} par plumage"], ["Offres publiées depuis", V["ageMax"][R["ageMax"]]],
+          ["Prévenir d'un site vide", f"après {R['pauseVide']} plumages"], ["Couleurs", V["pal"][R["pal"]]]]
+    return r
+
+
+def profil_prevenir(d):
+    r = ["Collecte Apify : « Certains jours » dans le fichier, remise à « Quand je clique »."] if d["apQuand"] == "jours" else []
+    if d["R"]["quand"] == "jour":
+        r.append(f"Plumage chaque jour à {d['R']['heure']} : rien aujourd'hui, le premier partira demain à {d['R']['heure']} si Merly est ouvert.")
+    elif d["R"]["quand"] == "ouverture":
+        r.append("Plumage à l'ouverture : rien aujourd'hui, le premier partira la prochaine fois que tu ouvriras Merly, à partir de demain.")
+    return r
+
+
+def profil_cles(ctx):
+    """-> (clés en clair, nombre de clés que cette session Windows ne sait plus lire). Pour le fichier « Pour moi », jamais pour l'écran."""
+    L, rate = [], 0
+    for c in _cles(ctx):
+        try:
+            L.append(_clair(c))
+        except (RuntimeError, ValueError, KeyError):
+            rate += 1
+    return list(dict.fromkeys(L)), rate
+
+
+def profil_ajouter_cles(ctx, neuves):
+    """Les clés du fichier, chiffrées par Windows, à la suite de celles d'ici. Leur crédit sera lu par la page Mes sources."""
+    cles, la = _cles(ctx), set(profil_cles(ctx)[0])
+    for k in neuves:
+        if k not in la:
+            cles.append({"nm": f"Compte {len(cles) + 1}", "chif": _chiffrer(k), "mk": k[-4:], "reste": None, "max": None})
+    return {"cles": cles, "apify": 1, "apQuand": "main"}
+
+
+def calmer(ctx):
+    """Une ancienne sauvegarde vient d'être remise : elle ne sait pas ce qui a déjà tourné aujourd'hui. Rien ne repart tout seul, surtout pas de payant."""
+    for k in ("arretLe", "apEssai"):
+        ctx.ecrire(k, int(time.time() * 1000))
 
 
 FONCTIONS = {"tester": tester, "collecter": collecter, "etat": etat, "sauver": sauver, "annuaire": annuaire,

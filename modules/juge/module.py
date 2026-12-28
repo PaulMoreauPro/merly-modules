@@ -956,5 +956,180 @@ def revenir(ctx, n):
     ctx.ecrire("active", n)
 
 
+# ---------------------------------------------------------------- profil : ce que le Juge laisse exporter (merly/profil.py)
+# Reste ici : retours, pourquoi, remises, tri, version proposée. Ils parlent des offres de cette base.
+EXIGENCES = ("Permis B", "Permis BE", "Permis C", "Permis CE", "CACES", "Certiphyto", "Habilitation électrique", "CAP", "BEP", "Bac",
+             "Bac pro", "BTS", "Licence", "Master")
+_CHOIX = {"contrat": tuple(c for c, _ in CONTRATS), "permis": EXIGENCES}
+_NOMS = {"metier": "Métiers", "lieu": "Distance", "salaire": "Salaire", "exp": "Expérience", "contrat": "Contrats", "permis": "Diplômes, permis",
+         "ent": "Entreprise", "horaires": "Horaires", "ambiance": "Ambiance"}
+_THEMES = ("Le métier", "La distance", "Le contrat", "Les horaires", "L'entreprise", "Le salaire", "L'expérience")
+VERSION_RECUE = "Réglages d'un profil partagé"
+PROFIL = {"format": 1, "cles": ("regl", "versions", "active", "avis", "com"),
+          "fixes": {*ASPECTS, *ENVIES, *_CHOIX["contrat"], *EXIGENCES, *_THEMES, "min", "max", "entre", "+", "-", "val2", VERSION_RECUE}}
+_TRAIT = r"(?:mot|env|km|ct|hor|amb|sal|exp):[^<>\"&\n]{1,80}"
+
+
+def profil_lire(ctx, p):
+    R, laisses = _regl(ctx), []
+    asp = []
+    for a in R["asp"]:
+        x = {"k": a["k"], "on": 1 if a.get("on") else 0, "r": 1 if a.get("r") else 0}
+        if a["k"] == "metier":
+            x["metiers"] = [m for m in (p.propre(m, 120) for m in a.get("metiers") or []) if m]
+            x["env"] = [e for e in dict.fromkeys(a.get("env") or []) if e in ENVIES]
+        if a["k"] in UNITE:
+            x["mode"] = a.get("mode") if a.get("mode") in ("min", "max", "entre") else "max"
+            for k in ("val", "val2"):
+                n = None if a.get(k) in (None, "") else nombre(a[k])
+                x[k] = int(n) if n is not None and n == int(n) else n
+        if a["k"] == "lieu":
+            x["ville"] = p.propre(a.get("ville"), 80)
+        if a["k"] in _CHOIX:
+            x["ch"] = [c for c in dict.fromkeys(a.get("ch") or []) if c in _CHOIX[a["k"]]]
+        asp.append(x)
+    V = [{"n": v["n"], "quand": int(v.get("quand") or 0), "r": int(v.get("r") or 0), "e": p.propre(v.get("e"), 400),
+          "regles": [{k: r[k] for k in ("id", "s", "theme", "t", "d", "pts")} for r in v.get("regles") or []]} for v in ctx.lire("versions") or []]
+    if len(V) > 100:
+        laisses.append(f"{len(V) - 100} anciennes versions du Juge")
+        act = ctx.lire("active", 1)
+        V = [v for v in V[:-99] if v["n"] == act][:1] + V[-99:]
+    avis = {k: v for k, v in (ctx.lire("avis") or {}).items() if v in (0, 1)}
+    com = {k: p.propre(v, 4000) for k, v in (ctx.lire("com") or {}).items()}
+    return {"regl": {"asp": asp, **{k: [e for e in (p.propre(e, 200) for e in R[k]) if e] for k in ("fav", "noir")}},
+            "versions": V, "active": ctx.lire("active", 1) if V else 1, "avis": avis, "com": {k: v for k, v in com.items() if v}}, laisses
+
+
+def _trait_connu(k):
+    """Un trait écrit d'avance dans ce fichier (« env:Autonomie »), pas un mot tiré d'un titre d'offre (« mot:… »)."""
+    g, _, x = k.partition(":")
+    return k in PHRASES or k in ("km:60", "exp:deb") or (g == "env" and x in ENVIES) or (g == "ct" and x in _CHOIX["contrat"]) \
+        or (g == "amb" and x in {a[0] for a in AMBIANCE})
+
+
+def profil_partager(d, tri):
+    R, ret = d["regl"], []
+
+    def dire(n, un, plusieurs):
+        if n:
+            ret.append(f"{n} {un if n < 2 else plusieurs}")
+    for a in R["asp"]:
+        if a.get("ville"):
+            ret.append("ta ville")
+        if "ville" in a:
+            a["ville"] = ""
+        if "metiers" in a:
+            avis = [(m, tri.libre("Métier du Juge", m)) for m in a["metiers"]]
+            dire(sum(ok is False for _, ok in avis), "métier du Juge", "métiers du Juge")
+            a["metiers"] = [m for m, ok in avis if ok]
+    dire(len(R["noir"]), "entreprise écartée", "entreprises écartées")
+    dire(len(R["fav"]), "entreprise favorite", "entreprises favorites")
+    R["noir"], R["fav"] = [], []
+    # seulement la version en place : les autres sont l'histoire de la personne. Son titre reprend ses règles, il est remplacé
+    V = [v for v in d["versions"] if v["n"] == d["active"]]
+    dire(len(d["versions"]) - len(V), "autre version du Juge", "autres versions du Juge")
+    regles = {r["id"]: r for v in V for r in v["regles"]}
+    ok = {}
+    for k in dict.fromkeys([*regles, *d["avis"], *d["com"]]):      # une règle, l'avis donné dessus et la phrase écrite dessus partent ou restent ensemble
+        r, mot = regles.get(k), "" if _trait_connu(k) else k.partition(":")[2]
+        if not r and not mot:
+            ok[k] = tri.sur(k)
+            continue
+        montre = f"Ton avis sur « {mot} »" if not r else r["t"] + (f" ({r['d']})" if r["d"] else "") + ("" if mot.lower() in r["t"].lower() else f" [{mot}]")
+        ok[k] = tri.libre("Règle du Juge", montre, mot, *([r["t"], r["d"]] if r else []))
+        if ok[k]:
+            tri.sur(k)
+    dire(sum(x is False for x in ok.values()), "règle apprise", "règles apprises")
+    for v in V:
+        v["regles"] = [r for r in v["regles"] if ok[r["id"]]]
+        v["e"] = VERSION_RECUE
+    d["versions"], d["avis"] = V, {k: x for k, x in d["avis"].items() if ok[k]}
+    com = {k: (x, tri.libre("Ta phrase", x) if ok[k] else ok[k]) for k, x in d["com"].items()}
+    dire(sum(o is False or not ok[k] for k, (_, o) in com.items()), "phrase", "phrases")     # aussi celles d'une règle décochée
+    d["com"] = {k: x for k, (x, o) in com.items() if o}
+    return d, ret
+
+
+def profil_controler(d, p, partage):
+    R, asp = p.dico(d.get("regl")), []
+    for a in p.liste(R.get("asp"), len(ASPECTS)):
+        k = p.parmi(p.dico(a).get("k"), ASPECTS)
+        x = {"k": k, "on": p.entier(a.get("on"), 0, 1), "r": p.entier(a.get("r"), 0, 1)}
+        if k == "metier":
+            x["metiers"] = [p.texte(m, 120) for m in p.liste(a.get("metiers"), 200)]
+            x["env"] = p.uniques([p.parmi(e, ENVIES) for e in p.liste(a.get("env"), 10)])
+        if k in UNITE:
+            x.update(mode=p.parmi(a.get("mode"), ("min", "max", "entre")), val=p.nombre(a.get("val"), 1e7), val2=p.nombre(a.get("val2"), 1e7))
+        if k == "lieu":
+            x["ville"] = "" if partage else p.texte(a.get("ville"), 80, vide=True)
+        if k in _CHOIX:
+            x["ch"] = p.uniques([p.parmi(c, _CHOIX[k]) for c in p.liste(a.get("ch"), 30)])
+        asp.append(x)
+    p.uniques([a["k"] for a in asp])
+    ent = {k: [] if partage else [p.texte(e, 200) for e in p.liste(R.get(k), 2000)] for k in ("fav", "noir")}
+    V = []
+    for v in p.liste(d.get("versions"), 100):
+        regles = [{"id": p.motif(p.dico(r).get("id"), _TRAIT), "s": p.parmi(r.get("s"), ("+", "-")), "theme": p.parmi(r.get("theme"), _THEMES),
+                   "t": p.texte(r.get("t"), 300), "d": p.texte(r.get("d"), 400, vide=True), "pts": p.entier(r.get("pts"), -MAX_APPRIS, MAX_APPRIS)}
+                  for r in p.liste(p.dico(v).get("regles"), 60)]
+        p.uniques([r["id"] for r in regles])
+        V.append({"n": p.entier(v.get("n"), 1, 10 ** 6), "quand": p.entier(v.get("quand"), 0, 10 ** 14), "r": p.entier(v.get("r"), 0, 10 ** 7),
+                  "e": p.texte(v.get("e"), 400, vide=True), "regles": regles})
+    p.uniques([v["n"] for v in V])
+    act = p.entier(d.get("active"), 1, 10 ** 6)
+    if V:
+        p.parmi(act, [v["n"] for v in V])
+    avis, com = p.dico(d.get("avis")), p.dico(d.get("com"))
+    if len(avis) > 2000 or len(com) > 2000:
+        p.liste(None, 0)
+    return {"regl": {"asp": asp, **ent}, "versions": V, "active": act if V else 1,
+            "avis": {p.motif(k, _TRAIT): p.entier(v, 0, 1) for k, v in avis.items()},
+            "com": {p.motif(k, _TRAIT): p.texte(v, 4000) for k, v in com.items()}}
+
+
+def profil_fusionner(ctx, d, partage):
+    R = {**d["regl"], "asp": [dict(a) for a in d["regl"]["asp"]]}
+    if partage:                                                # un profil partagé ne dit rien de la ville ni des entreprises : les tiennes restent
+        ici = _regl(ctx)
+        ville = next((a.get("ville") or "" for a in ici["asp"] if a["k"] == "lieu"), "")
+        for a in R["asp"]:
+            if a["k"] == "lieu":
+                a["ville"] = ville
+        R["fav"], R["noir"] = ici["fav"], ici["noir"]
+    V = d["versions"] or [{"n": 1, "quand": int(time.time() * 1000), "r": 0, "e": "Tes réglages de départ", "regles": []}]
+    # la version proposée ici partait des anciens réglages ; les retours d'ici comptent à partir de maintenant
+    return {"regl": R, "versions": V, "active": d["active"], "avis": d["avis"], "com": d["com"],
+            "proposee": None, "avisC": {}, "base": len(ctx.lire("retours", {}) or {})}
+
+
+def profil_resumer(d):
+    R, r = d["regl"], []
+    on = [a for a in R["asp"] if a["on"]]
+    r.append(["Ce qui compte, dans l'ordre", ", ".join(_NOMS[a["k"]].lower() + (" (rédhibitoire)" if a["r"] else "") for a in on) or "rien"])
+    for a in R["asp"]:
+        if a["k"] == "metier":
+            r += [["Métiers", ", ".join(a["metiers"]) or "aucun"], ["Envies", ", ".join(a["env"]) or "aucune"]]
+        elif a["k"] in UNITE:
+            r.append([_NOMS[a["k"]], det(a)])
+            if a.get("ville"):
+                r.append(["Ta ville", a["ville"]])
+        elif a["k"] in _CHOIX:
+            r.append([_NOMS[a["k"]], ", ".join(a["ch"]) or "aucun"])
+    r.sort(key=lambda x: x[0] == "Ta ville")
+    act = next((v for v in d["versions"] if v["n"] == d["active"]), None)
+    regles = act["regles"] if act else []
+    r.append(["Appris de tes avis", f"version {d['active']}, {len(d['versions']) or 1} en tout, {len(regles)} règle{'s' if len(regles) > 1 else ''}"])
+    if regles:
+        r.append(["Règles apprises", " ; ".join(f"{x['t']} ({x['pts']:+d})" for x in regles)])
+    if d["avis"]:
+        r.append(["Règles jugées par toi", f"{sum(d['avis'].values())} confirmée(s), {sum(not v for v in d['avis'].values())} refusée(s)"])
+    if d["com"]:
+        r.append(["Tes phrases", " ".join(f"« {x} »" for x in d["com"].values())])
+    for k, nom in (("noir", "Entreprises écartées"), ("fav", "Entreprises favorites")):
+        if R[k]:
+            r.append([nom, ", ".join(R[k])])
+    return r
+
+
 FONCTIONS = {"etat": etat, "juger": juger, "ville": ville, "pourquoi": pourquoi, "raisons": raisons, "remettre": remettre, "compris": compris,
              "calculer": calculer, "apercu": apercu, "appliquer": appliquer, "attendre": attendre, "revenir": revenir}
