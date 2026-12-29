@@ -8,12 +8,38 @@ Ordre pour une adresse collée par l'ami :
 Jamais d'échec silencieux : chaque étape est racontée (etapes) et la raison d'un échec est donnée.
 """
 import re
+import time
 import urllib.parse
 
 from . import ats
 from . import generique
 from . import recettes as R
 from . import reseau
+
+
+ATTENTE = 4          # secondes avant de redemander une fiche refusée
+REFUS_MAX = 4        # fiches refusées à la suite : le site ne veut plus, on arrête là
+
+
+def _fiches(cartes, url, recette, raisons):
+    """Lit les fiches une par une -> (offres, nombre remis à plus tard).
+    Une fiche refusée est redemandée une fois. Toujours refusée, l'offre n'est pas gardée vide : elle sera relue au prochain plumage.
+    Si aucune fiche du site n'est lisible, les offres de la liste sont gardées telles quelles."""
+    lues, ratees, suite = [], [], 0
+    for i, (u, lignes, titre) in enumerate(cartes):
+        o, raison = generique.detail(u, lignes, titre, url, recette)
+        if raison and raison not in ("pas de fiche", "offre retirée"):
+            time.sleep(ATTENTE)
+            o, raison = generique.detail(u, lignes, titre, url, recette)
+        refus = bool(raison) and raison not in ("pas de fiche", "offre retirée")
+        if raison:
+            raisons[raison] = raisons.get(raison, 0) + 1
+        if o and o.get("t"):
+            (ratees if refus else lues).append(o)
+        suite = suite + 1 if refus else 0
+        if suite >= REFUS_MAX:
+            return (lues, len(ratees) + len(cartes) - i - 1) if lues else (ratees, 0)
+    return (lues, len(ratees)) if lues else (ratees, 0)
 
 
 def _domaine(url):
@@ -43,7 +69,7 @@ def _lire(url, detail_max, pages_max, recettes, connus=frozenset()):
         a = ats.reconnaitre(url)
         if a:
             et(f"Logiciel de recrutement reconnu : {ats.NOMS[a[0]]}")
-            return _ats(res, a, et, detail_max if detail_max < 60 else 500)
+            return _ats(res, a, et, detail_max if detail_max < 60 else 500, connus)
         recette = R.pour(url, recettes)
         page, finale = reseau.ouvrir(url)
         et("Lecture de la page")
@@ -51,7 +77,7 @@ def _lire(url, detail_max, pages_max, recettes, connus=frozenset()):
         a = ats.reconnaitre(page) if not recette else None
         if a:
             et(f"La page utilise {ats.NOMS[a[0]]}, Merly lit directement ses offres")
-            return _ats(res, a, et, detail_max if detail_max < 60 else 500)
+            return _ats(res, a, et, detail_max if detail_max < 60 else 500, connus)
         if recette:
             et(f"Recette Merly pour ce site (version {recette.get('version', 1)})")
             res["methode"] = "recette:" + recette.get("id", "")
@@ -97,12 +123,9 @@ def _lire(url, detail_max, pages_max, recettes, connus=frozenset()):
             cartes = [c for c in cartes if c[0] not in connus] if connus else cartes
             if connus and not cartes:
                 et("Aucune nouvelle offre depuis la dernière recherche")
-            for u, lignes, titre in cartes[:detail_max]:
-                o, raison = generique.detail(u, lignes, titre, url, recette)
-                if o and o.get("t"):
-                    res["offres"].append(o)
-                if raison:
-                    raisons[raison] = raisons.get(raison, 0) + 1
+            res["offres"], plus_tard = _fiches(cartes[:detail_max], url, recette, raisons)
+            if plus_tard:
+                et(f"{plus_tard} offre{'s' if plus_tard > 1 else ''} que le site n'a pas voulu montrer : Merly réessaiera au prochain plumage", False)
             if cartes:
                 lues = len(cartes[:detail_max])
                 avec = lues - raisons.get("pas de fiche", 0) - sum(v for k, v in raisons.items() if k != "pas de fiche")
@@ -131,13 +154,15 @@ def _lire(url, detail_max, pages_max, recettes, connus=frozenset()):
     return res
 
 
-def _ats(res, a, et, maxi):
+def _ats(res, a, et, maxi, connus=frozenset()):
     plateforme, jeton = a
     res["methode"] = "ats:" + plateforme
     offres = ats.lire(plateforme, jeton, maxi)
     res["total"] = len(offres)
-    res["offres"] = offres
     et(f"{len(offres)} offres lues", bool(offres))
+    res["offres"], reste = ats.completer(plateforme, jeton, offres, connus)
+    if reste:
+        et(f"{reste} offre{'s' if reste > 1 else ''} de plus : Merly les lira au prochain plumage")
     res["etat"] = "ok" if offres else "vide"
     if not offres:
         res["raison"] = "Cette société n'a aucune offre ouverte en ce moment."

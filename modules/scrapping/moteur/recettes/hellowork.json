@@ -1,7 +1,7 @@
 {
  "id": "hellowork",
  "nom": "HelloWork",
- "version": 2,
+ "version": 3,
  "domaines": [
   "hellowork.com"
  ],
@@ -12,5 +12,10 @@
  "cat": "gen",
  "d": "Beaucoup d'offres en région, tous métiers.",
  "u": "https://www.hellowork.com/fr-fr/emploi.html",
- "k": "Recette Merly"
+ "k": "Recette Merly",
+ "texte_entre": [
+  "D(?:é|&#xE9;)tail du poste",
+  "<section\\s+class=\"\\s*peer\\s+flex",
+  "Publi(?:é|&#xE9;)e\\s+le\\s+\\d"
+ ]
 }

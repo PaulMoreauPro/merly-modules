@@ -6,6 +6,7 @@ Chaque lecteur renvoie une liste d'offres au format commun :
 """
 import html
 import re
+import time
 import urllib.parse
 
 from . import reseau
@@ -178,6 +179,54 @@ def workday(jeton, maxi):
         if not lot or offset >= d.get("total", 0):
             break
     return res[:maxi]
+
+
+def _fiche_smartrecruiters(jeton, lien):
+    d = reseau.ouvrir_json(f"https://api.smartrecruiters.com/v1/companies/{jeton}/postings/{lien.rsplit('/', 1)[-1]}")
+    s = (d.get("jobAd") or {}).get("sections") or {}
+    textes = [(s.get(k) or {}).get("text") or "" for k in ("jobDescription", "qualifications", "additionalInformation", "companyDescription")]
+    return "\n\n".join(t for t in textes if t), ""
+
+
+def _fiche_workday(jeton, lien):
+    tenant, _, site = jeton.split("|")
+    hote, chemin = lien.split(f"/{site}/", 1)
+    i = reseau.ouvrir_json(f"{hote}/wday/cxs/{tenant}/{site}/{chemin}").get("jobPostingInfo") or {}
+    return i.get("jobDescription") or "", i.get("startDate") or ""
+
+
+PAUSE, ATTENTE = .4, 6    # secondes entre deux fiches, et avant de redemander une fiche refusée
+FICHES = {"smartrecruiters": _fiche_smartrecruiters, "workday": _fiche_workday}
+
+
+def completer(plateforme, jeton, offres, connus=(), maxi=60):
+    """Ces logiciels ne donnent pas la description dans leur liste : Merly ouvre la fiche des offres nouvelles, `maxi` au plus.
+    -> (offres nouvelles lues, nombre laissé pour le prochain plumage). Une fiche illisible rend l'offre sans texte.
+    Si le site demande de ralentir, Merly attend une fois, puis remet la suite au prochain plumage."""
+    lire_fiche = FICHES.get(plateforme)
+    if not lire_fiche:
+        return offres, 0
+    neuves = [o for o in offres if o["lien"] not in connus]
+    attendu = False
+    for i, o in enumerate(neuves[:maxi]):
+        time.sleep(PAUSE)
+        try:
+            try:
+                texte, date = lire_fiche(urllib.parse.unquote(jeton), o["lien"])
+            except reseau.Bloque:
+                if attendu:
+                    raise
+                attendu = True
+                time.sleep(ATTENTE)
+                texte, date = lire_fiche(urllib.parse.unquote(jeton), o["lien"])
+        except reseau.Bloque:
+            if not i:
+                raise                       # aucune fiche lue : le site refuse, et le plumage le dit
+            return neuves[:i], len(neuves) - i
+        except (OSError, ValueError, AttributeError, reseau.Introuvable):
+            continue
+        o["texte"], o["date"] = _propre(texte)[:TEXTE_MAX], o["date"] or _jour(date)
+    return neuves[:maxi], len(neuves[maxi:])
 
 
 LECTEURS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workable": workable,

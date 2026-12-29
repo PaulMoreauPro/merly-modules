@@ -213,19 +213,47 @@ def employeur_carte(lignes, offre):
     return ""
 
 
+def _lisible(h):
+    """Un morceau de page en texte : une ligne par paragraphe, un tiret par point de liste."""
+    h = re.sub(r"<(script|style|svg|button)\b.*?</\1>", "", h, flags=re.S | re.I)
+    h = re.sub(r"<li[^>]*>", "\n- ", h, flags=re.I)
+    h = re.sub(r"<br\s*/?>|</p>|</li>|</div>|</h\d>", "\n", h, flags=re.I)
+    h = re.sub(r"<[a-z!/](?:[^<>\"']|\"[^\"]*\"|'[^']*')*>", "", h, flags=re.I)     # un « > » écrit dans un attribut ne ferme pas la balise
+    t = html.unescape(re.sub(r"<[^>]+>", "", h)).replace("\xa0", " ")
+    t = re.sub(r"[ \t]+", " ", t)
+    return re.sub(r"\s*\n\s*(\n\s*)*", "\n", t).strip()
+
+
+def texte_entre(page, bornes):
+    """Texte entre deux repères de la page (recette « texte_entre » : [débuts possibles, dans l'ordre de préférence..., motif de fin])."""
+    d = next((m for m in (re.search(b, page, re.S) for b in bornes[:-1]) if m), None)
+    f = re.search(bornes[-1], page[d.start():], re.S) if d else None
+    return _lisible(re.sub(r"<[^>]*$", "", page[d.start():d.start() + f.start()])) if f else ""
+
+
+PUBLIEE = re.compile(r"\b(?:publi[ée]+e?s?|mise? en ligne|post[ée]+e?|posted|published)\b(?:\s+(?:le|on|depuis))?\s*:?\s*"
+                     r"(\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2}|aujourd.hui|hier|il y a (?:plus de )?\d+ (?:heures?|minutes?|jours?)|\d+ days? ago)", re.I)
+SEULE = re.compile(r"^(?:aujourd.hui|hier|il y a (?:plus de )?\d+ (?:heures?|minutes?|jours?)|\d+ days? ago)$", re.I)
+
+
+def date_publication(page, lignes=()):
+    """La date de publication écrite sur la page, sinon sur la carte de la liste. Jamais devinée : "" si rien ne le dit."""
+    import datetime
+    h = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", page or "", flags=re.S | re.I)
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h)))
+    m = PUBLIEE.search(t) or PUBLIEE.search(" ".join(lignes))
+    dit = m.group(1) if m else next((l for l in lignes if SEULE.match(l.strip())), "")
+    d = _date_relative(dit)
+    return d if d and d <= datetime.date.today().isoformat() else ""
+
+
 def texte_bloc(page, id_bloc):
     """Texte lisible d'un bloc de la fiche (id HTML donné par la recette), jusqu'à la fin de sa section."""
     m = re.search(r'id="' + re.escape(id_bloc) + r'"[^>]*>', page)
     if not m:
         return ""
     fin = page.find("</section>", m.end())
-    h = page[m.end(): fin if fin > 0 else m.end() + 30000]
-    h = re.sub(r"<script.*?</script>|<style.*?</style>", "", h, flags=re.S | re.I)
-    h = re.sub(r"<li[^>]*>", "\n- ", h, flags=re.I)
-    h = re.sub(r"<br\s*/?>|</p>|</li>|</div>|</h\d>", "\n", h, flags=re.I)
-    t = html.unescape(re.sub(r"<[^>]+>", "", h)).replace("\xa0", " ")
-    t = re.sub(r"[ \t]+", " ", t)
-    return re.sub(r"\s*\n\s*(\n\s*)*", "\n", t).strip()
+    return _lisible(page[m.end(): fin if fin > 0 else m.end() + 30000])
 
 
 def texte_api(o, recette):
@@ -254,7 +282,7 @@ def champ_bloc(page, id_bloc):
 
 def detail(url_offre, lignes, titre_lien, site, recette=None):
     """Une offre complète : fiche JobPosting de sa page si possible, sinon la carte de la liste."""
-    o, raison = None, ""
+    o, raison, page = None, "", ""
     try:
         page, _ = reseau.ouvrir(url_offre)
         o = next(fiches_jsonld(page, url_offre), None)
@@ -266,11 +294,19 @@ def detail(url_offre, lignes, titre_lien, site, recette=None):
         return None, "offre retirée"
     except reseau.Bloque as e:
         o, raison = ats._offre(titre_lien, "", "", url_offre), e.raison
+    except OSError as e:                                        # une fiche trop lente ne fait pas perdre toute la recherche
+        o, raison = ats._offre(titre_lien, "", "", url_offre), f"fiche illisible ({e})"
     o["lien"] = url_offre
     if recette and recette.get("texte") and not raison:
         complet = texte_bloc(page, recette["texte"])
         if len(complet) > len(o.get("texte") or ""):
             o["texte"] = complet[:6000]
+    if recette and recette.get("texte_entre") and page and len(o.get("texte") or "") < 200:
+        complet = texte_entre(page, recette["texte_entre"])
+        if len(complet) > len(o.get("texte") or ""):
+            o["texte"], raison = complet[:6000], ""
+    if not o.get("date"):
+        o["date"] = date_publication(page, lignes)
     texte_api(o, recette)
     if recette and recette.get("ville") and not raison:
         v = champ_bloc(page, recette["ville"])
@@ -302,6 +338,11 @@ def _date_relative(txt):
         return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
     if "aujourd" in t:
         return auj.isoformat()
+    if re.search(r"\d+\s*(heure|minute|hour)", t):
+        return auj.isoformat()
+    m = re.search(r"\d{4}-\d{2}-\d{2}", t)
+    if m:
+        return m.group(0)
     if "hier" in t:
         return (auj - datetime.timedelta(days=1)).isoformat()
     m = re.search(r"(\d+)\s*(jour|day)", t)

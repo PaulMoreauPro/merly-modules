@@ -123,6 +123,12 @@ def chercher(ctx, recette_id, poste, lieu, connus=None):
     res = collecter(ctx, a["url"], connus)
     res["etapes"] = [[f"Lieu compris : {a['lieu']}", "ok"]] + (res.get("etapes") or [])
     res["url"] = a["url"]
+    zone = re.search(r"[?&]zonegeo=(\w+)", a["url"])
+    if zone:
+        res["offres"], n = _sous("lieux").hors_departement(zone.group(1), res.get("offres") or [])
+        if n:
+            res["total"] = max(0, (res.get("total") or 0) - n)
+            res["etapes"].append([f"{n} offre{'s' if n > 1 else ''} hors du département demandé, laissée{'s' if n > 1 else ''} de côté", "ok"])
     return res
 
 

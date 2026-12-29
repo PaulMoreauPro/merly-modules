@@ -19,6 +19,7 @@ import unicodedata
 NET = 0.78          # brut -> net approché, salarié du privé
 MAX_APPRIS = 15     # points que les retours peuvent ajouter ou retirer, au total
 BESOIN = {1: 10, 2: 10}   # retours demandés avant la version suivante, puis 20
+MINI = 3                 # il faut au moins autant de oui, et autant de non, pour comparer
 
 # ---------------------------------------------------------------- texte
 
@@ -142,6 +143,75 @@ def km(a, b):
     p1, p2 = math.radians(a[0]), math.radians(b[0])
     h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(b[1] - a[1]) / 2) ** 2
     return 12742 * math.asin(math.sqrt(h))
+
+
+# code|nom|région de chaque département (geo.api.gouv.fr)
+DEPS = {c: (n, r) for c, n, r in (x.split("|") for x in (
+        "01|Ain|84;02|Aisne|32;03|Allier|84;04|Alpes-de-Haute-Provence|93;05|Hautes-Alpes|93;06|Alpes-Maritimes|93;07|Ardèche|84;08|Ardennes|44;"
+        "09|Ariège|76;10|Aube|44;11|Aude|76;12|Aveyron|76;13|Bouches-du-Rhône|93;14|Calvados|28;15|Cantal|84;16|Charente|75;17|Charente-Maritime|75;"
+        "18|Cher|24;19|Corrèze|75;21|Côte-d'Or|27;22|Côtes-d'Armor|53;23|Creuse|75;24|Dordogne|75;25|Doubs|27;26|Drôme|84;27|Eure|28;"
+        "28|Eure-et-Loir|24;29|Finistère|53;2A|Corse-du-Sud|94;2B|Haute-Corse|94;30|Gard|76;31|Haute-Garonne|76;32|Gers|76;33|Gironde|75;"
+        "34|Hérault|76;35|Ille-et-Vilaine|53;36|Indre|24;37|Indre-et-Loire|24;38|Isère|84;39|Jura|27;40|Landes|75;41|Loir-et-Cher|24;42|Loire|84;"
+        "43|Haute-Loire|84;44|Loire-Atlantique|52;45|Loiret|24;46|Lot|76;47|Lot-et-Garonne|75;48|Lozère|76;49|Maine-et-Loire|52;50|Manche|28;"
+        "51|Marne|44;52|Haute-Marne|44;53|Mayenne|52;54|Meurthe-et-Moselle|44;55|Meuse|44;56|Morbihan|53;57|Moselle|44;58|Nièvre|27;59|Nord|32;"
+        "60|Oise|32;61|Orne|28;62|Pas-de-Calais|32;63|Puy-de-Dôme|84;64|Pyrénées-Atlantiques|75;65|Hautes-Pyrénées|76;66|Pyrénées-Orientales|76;"
+        "67|Bas-Rhin|44;68|Haut-Rhin|44;69|Rhône|84;70|Haute-Saône|27;71|Saône-et-Loire|27;72|Sarthe|52;73|Savoie|84;74|Haute-Savoie|84;75|Paris|11;"
+        "76|Seine-Maritime|28;77|Seine-et-Marne|11;78|Yvelines|11;79|Deux-Sèvres|75;80|Somme|32;81|Tarn|76;82|Tarn-et-Garonne|76;83|Var|93;"
+        "84|Vaucluse|93;85|Vendée|52;86|Vienne|75;87|Haute-Vienne|75;88|Vosges|44;89|Yonne|27;90|Territoire de Belfort|27;91|Essonne|11;"
+        "92|Hauts-de-Seine|11;93|Seine-Saint-Denis|11;94|Val-de-Marne|11;95|Val-d'Oise|11;971|Guadeloupe|01;972|Martinique|02;973|Guyane|03;"
+        "974|La Réunion|04;976|Mayotte|06").split(";"))}
+AUTOUR = 50         # km : une ville cherchée couvre son département, et ce qui est à moins de 50 km même dans le département d'à côté
+
+
+def _dep_nomme(v):
+    k = cle_ville(v)
+    return next((c for c, (n, _) in DEPS.items() if cle_ville(n) == k), None) if k else None
+
+
+def _region_nommee(v):
+    """« Nouvelle-Aquitaine », ou un ancien nom qui n'est plus que dans une seule région : « Bourgogne »."""
+    k = cle_ville(v)
+    L = [c for n, c in REGIONS.items() if n == k] or ([c for n, c in REGIONS.items() if f" {k} " in f" {n} "] if len(k) > 5 else [])
+    return L[0] if len(L) == 1 else None
+
+
+def zone_de(lieu):
+    """Un lieu cherché -> [(département ou None, région ou None, (lat, lon) ou None, km)], ou None si on ne sait pas le placer (ou toute la France)."""
+    m = re.search(r"\((\d+)\s*km\)", str(lieu or ""))
+    nom = re.sub(r"\s+et alentours\b", "", re.sub(r"\(\d+\s*km\)", "", str(lieu or "")), flags=re.I).strip()
+    d, r, c = _dep_nomme(nom), _region_nommee(nom), situer(nom)
+    if r and not d and not (c and cle_ville(c[0]) == cle_ville(nom)):
+        c = None
+    L = [(d, None, None, 0)] if d else [(None, r, None, 0)] if r else []
+    if c:                                                       # « Paris », « Vienne » : une ville et un département, les deux sont acceptés
+        L.append((c[1], None, c[2:4], max(AUTOUR, int(m.group(1)) if m else 0)))
+    return L or None
+
+
+def zones_de(lieux):
+    """Toutes les zones cherchées, ou [] s'il y a un doute sur une seule : dans ce cas le lieu n'écarte rien."""
+    Z = [zone_de(x) for x in lieux]
+    return [z for L in Z for z in L] if Z and all(Z) else []
+
+
+def hors_zone(o, f, zones):
+    """Vrai si l'offre, ramenée par une collecte, est clairement en France et hors de toutes les zones cherchées."""
+    if not zones or o.get("origine") != "collecte" or cle_ville(o.get("pays") or "France") not in ("france", "fr", "fra"):
+        return False
+    if f["envies"].get("Télétravail", (0,))[0] >= 95:            # tout à distance : le lieu ne compte pas
+        return False
+    v, ou = str(o.get("v") or ""), f["ou"]
+    m = re.search(r"\((\d{2,3}|2[abAB])\)|\b(\d{2})\d{3}\b", v)
+    dep = ou[1] if ou else ((m.group(1) or m.group(2)).upper() if m else _dep_nomme(v))
+    reg = DEPS[dep][1] if dep in DEPS else None if dep else _region_nommee(v)
+    if not reg:
+        return False
+    for d, r, c, autour in zones:
+        if (r or DEPS[d][1]) == reg and (r or not dep or d == dep):
+            return False
+        if c and ou and km(c, ou[2:4]) <= autour:
+            return False
+    return True
 
 
 # ---------------------------------------------------------------- ce que dit l'annonce
@@ -735,7 +805,7 @@ def lire_envies(t, p, neg, semaine):
         r["Télétravail"] = (min(97, 55 + 9 * _nbre(m.group(1) or m.group(2))), m.start(), m.end())
     elif r.get("Télétravail", (0,))[0] > 50:
         d, f = _phrase(p, *r["Télétravail"][1:])
-        libre = re.search(r"\b(?:a volonte|total|full remote|100 ?%|illimite|libre)\b", p[d:f])
+        libre = re.search(r"\b(?:a volonte|total|full remote|illimite|libre)\b|\b100 ?%", p[d:f])
         partiel = re.search(r"\b(?:partiel|possible|ponctuel|occasionnel|hybrid\w*)\b", p[d:f])
         r["Télétravail"] = (97 if libre else 68 if partiel else 80, *r["Télétravail"][1:])
     m = RE_EQUIPE.search(p)
@@ -1743,7 +1813,7 @@ def contexte(o, f, R, chez, rech=(), base=None, regles=()):
             "metiers": _metiers(R, rech), "env": _asp(R, "per")["env"], "fam": set()}
 
 
-def juger_un(o, R, regles=(), remis=False, chez=None, mtn=None, rech=(), base=None):
+def juger_un(o, R, regles=(), remis=False, chez=None, mtn=None, rech=(), base=None, zone=((), ())):
     """Le verdict d'une offre : {n, a, rq, ec, frais, connus, peu, verif, cond}. ec = [raison, règle, phrase citée] si elle est écartée.
     a = {aspect: [note ou None, phrase, [[signe, ce que Merly comprend, phrase citée]]]}. frais = jours depuis la parution, pour trier, hors de la note.
     connus = le nombre d'aspects notés parmi ceux qui comptent ; peu = « Peu d'infos » : deux ou moins, alors qu'il en manque.
@@ -1761,6 +1831,8 @@ def juger_un(o, R, regles=(), remis=False, chez=None, mtn=None, rech=(), base=No
     n = None if verif else note_finale({k: x[0] for k, x in A.items()}, P, _appris(t, regles, P))
     su = [A[k][0] is not None for k in A if P.get(k)]            # parmi les aspects qui comptent
     ec = ecarter(o, f, R, ctx)
+    if not ec and hors_zone(o, f, zone[1]):
+        ec = ["Hors de la zone cherchée", "tes recherches : " + ", ".join(zone[0][:4]), str(o.get("v") or "")]
     cond = [] if ec else tenues(o, f, R, ctx)
     ec = None if remis else ec
     if any(meme_ent(o.get("e"), x) for x in R["noir"]):
@@ -1885,7 +1957,7 @@ def _en_offres(L, k, s):
 
 def _regles_apprises(L, R, refus, confirmes, sans=()):
     oui = sum(1 for x in L if x["oui"])
-    if oui < 3 or len(L) - oui < 3:
+    if oui < MINI or len(L) - oui < MINI:
         return []
     p0 = oui / len(L)
     C, dit = {}, {}
@@ -2044,13 +2116,30 @@ def _rech(ctx):
     return [x for x in ctx.lire("rech") or [] if isinstance(x, str)]
 
 
-def recherches(ctx, titres):
-    """Les titres cherchés dans Scrapping, donnés par l'écran : un module ne lit pas les réglages d'un autre. -> vrai si ça a changé."""
+def _lieux(ctx):
+    """(les lieux cherchés, leurs zones), vides si le lieu ne doit rien écarter."""
+    L = [x for x in ctx.lire("lieux") or [] if isinstance(x, str)]
+    Z = zones_de(L)
+    return (L, Z) if Z else ([], [])
+
+
+def zone(ctx):
+    """Les lieux qui écartent une offre, à montrer à l'écran."""
+    return _lieux(ctx)[0]
+
+
+def recherches(ctx, titres, lieux=None):
+    """Les titres et les lieux cherchés dans Scrapping, donnés par l'écran : un module ne lit pas les réglages d'un autre. -> vrai si ça a changé.
+    Un lieu vide veut dire partout : il est gardé, et le lieu n'écarte alors plus rien."""
     L = list(dict.fromkeys(str(t).strip()[:120] for t in titres or [] if str(t).strip()))[:200]
-    if L == _rech(ctx):
-        return False
-    ctx.ecrire("rech", L)
-    return True
+    V = None if lieux is None else list(dict.fromkeys(str(v or "").strip()[:120] for v in lieux))[:200]
+    chg = L != _rech(ctx)
+    if chg:
+        ctx.ecrire("rech", L)
+    if V is not None and V != (ctx.lire("lieux") or []):
+        ctx.ecrire("lieux", V)
+        chg = True
+    return chg
 
 
 def _versions(ctx):
@@ -2102,6 +2191,11 @@ def etat(ctx):
     R = _regl(ctx, True)
     V, act = _versions(ctx), ctx.lire("active", 1)
     ret, chg = ctx.lire("retours", {}) or {}, False
+    base = ctx.lire("base", 0) or 0
+    la, vus = {o["id"] for o in _vraies(ctx)}, list(ret)[:base]
+    for i in [i for i in ret if i not in la]:                   # offre supprimée : son retour ne compte plus
+        del ret[i]
+        chg = True
     for o in _vraies(ctx):
         choix = False if o.get("statut") == "non" else True if (o.get("et") or 0) >= 1 else None
         r = ret.get(o["id"])
@@ -2114,10 +2208,14 @@ def etat(ctx):
             chg = True
     if chg:
         ctx.ecrire("retours", ret)
-    base = ctx.lire("base", 0) or 0
+    vus = [ret[i]["oui"] for i in vus if i in ret]
+    neuve = 0 if min(sum(vus), len(vus) - sum(vus)) < MINI else len(vus)     # un calcul fait sans assez de oui ou de non n'a rien pu apprendre : ces retours restent à lire
+    if neuve != base:
+        base = neuve
+        ctx.ecrire("base", base)
     prop = ctx.lire("proposee")
-    return {"regl": R, "rech": _rech(ctx), "poids": poids_de(R, _regles(ctx, act)), "versions": [{k: v[k] for k in ("n", "quand", "r", "e")} for v in V], "active": act,
-            "retours": max(0, len(ret) - base), "total": len(ret), "besoin": BESOIN.get(len(V), 20), "proposee": prop,
+    return {"regl": R, "rech": _rech(ctx), "lieux": ctx.lire("lieux") or [], "zone": zone(ctx), "poids": poids_de(R, _regles(ctx, act)), "versions": [{k: v[k] for k in ("n", "quand", "r", "e")} for v in V], "active": act,
+            "retours": max(0, len(ret) - base), "total": len(ret), "oui": sum(1 for r in ret.values() if r["oui"]), "mini": MINI, "besoin": BESOIN.get(len(V), 20), "proposee": prop,
             "tri": ctx.lire("tri"), "exp": ctx.lire("exp", {}) or {}, "remis": ctx.lire("remis", {}) or {}, "pq": ctx.lire("pq", {}) or {},
             "avis": ctx.lire("avis", {}) or {}, "avisC": ctx.lire("avisC", {}) or {}, "com": ctx.lire("com", {}) or {}}
 
@@ -2128,7 +2226,8 @@ def juger(ctx, ids=None):
     chez, regles, remis, rech = _chez(R), _regles(ctx, ctx.lire("active", 1)), ctx.lire("remis", {}) or {}, _rech(ctx)
     voulu, O = set(ids) if ids else None, _vraies(ctx)
     base = _base(ctx, O, R)
-    return {o["id"]: juger_un(o, R, regles, o["id"] in remis, chez, rech=rech, base=base) for o in O if voulu is None or o["id"] in voulu}
+    lieux = _lieux(ctx)
+    return {o["id"]: juger_un(o, R, regles, o["id"] in remis, chez, rech=rech, base=base, zone=lieux) for o in O if voulu is None or o["id"] in voulu}
 
 
 def lire(ctx, ids):
@@ -2319,6 +2418,9 @@ def calculer(ctx):
     etat(ctx)
     R, V = _regl(ctx), _versions(ctx)
     ret, act = ctx.lire("retours", {}) or {}, ctx.lire("active", 1)
+    oui = sum(1 for r in ret.values() if r["oui"])
+    if min(oui, len(ret) - oui) < MINI:                         # rien à comparer : on le dit, et ces retours restent à lire
+        return {"rien": True, "manque": {"oui": max(0, MINI - oui), "non": max(0, MINI - len(ret) + oui)}}
     refus, conf = _avis(ctx)
     L = _decides(ctx, R)
     en_place, sans = _regles(ctx, act), _retires(ctx)
@@ -2389,11 +2491,11 @@ def apercu(ctx, n):
     A = _regles(ctx, ctx.lire("active", 1))
     B = _refaite(ctx, P) if P and P["n"] == n else _regles(ctx, n)
     O, remis = _vraies(ctx), ctx.lire("remis", {}) or {}
-    base, L = _base(ctx, O, R), []
+    base, L, lieux = _base(ctx, O, R), [], _lieux(ctx)
     for o in O:
         if o.get("statut") == "non" or o.get("fin") or (o.get("et") or 0) >= 1 or o["id"] in exp:
             continue
-        va = juger_un(o, R, A, o["id"] in remis, chez, rech=rech, base=base)
+        va = juger_un(o, R, A, o["id"] in remis, chez, rech=rech, base=base, zone=lieux)
         if not va["ec"]:
             L.append({"id": o["id"], "a": va["n"], "b": juger_un(o, R, B, True, chez, rech=rech, base=base)["n"]})
     for k, r in (("a", "ra"), ("b", "rb")):                 # à note égale, la même place : aucun départage
@@ -2695,4 +2797,4 @@ def profil_resumer(d):
 
 FONCTIONS = {"etat": etat, "juger": juger, "lire": lire, "mots_appris": mots_appris, "mots_visibles": mots_visibles, "mot_retirer": mot_retirer, "mots_non": mots_non,
              "metier_propose": metier_propose, "metier_non": metier_non, "ville": ville, "pourquoi": pourquoi, "raisons": raisons, "remettre": remettre, "compris": compris, "constate": constate,
-             "recherches": recherches, "calculer": calculer, "apercu": apercu, "appliquer": appliquer, "attendre": attendre, "revenir": revenir}
+             "recherches": recherches, "zone": zone, "calculer": calculer, "apercu": apercu, "appliquer": appliquer, "attendre": attendre, "revenir": revenir}

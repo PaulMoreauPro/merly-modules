@@ -28,11 +28,14 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "1.1.8",
+   "version": "1.1.9",
    "nouveautes": [
-    "Le graphique des offres par jour est plus clair : un jour sans plumage n'est plus compté comme zéro.",
-    "Sans internet, un retour à l'équipe est gardé et part plus tard (avec Merly 0.9.10).",
-    "Après l'import d'un profil, « Arrêter » ne laisse plus repartir une collecte le jour même."
+    "HelloWork : la description et la date de publication sont de nouveau lues. France Travail remarche avec une ville.",
+    "Une recherche reste dans sa zone : si un lieu n'est pas compris, Merly le dit au lieu de chercher dans toute la France.",
+    "Une offre sans description n'est plus ajoutée : le site est signalé « à vérifier ».",
+    "Doublons mieux repérés entre deux sites : « Bordeaux » et « Bordeaux (33) », « SCEA Château X » et « Château X ». Dans le doute, les deux offres sont gardées.",
+    "Les doublons déjà dans Merly, même anciens, se retirent d'un coup depuis « Mes sources ». Ceux où tu as une candidature ou une note restent.",
+    "Tu peux ajouter un poste à tous tes lieux d'un coup."
    ],
    "etat": "dispo",
    "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches.",
@@ -48,20 +51,19 @@
     "Ajoute des offres dans Merly"
    ],
    "merly_min": "0.9.8",
-   "taille": 176173,
-   "sha256": "902e79a9236a6bfceab28bc5045efb3e60428a7a578afbbdc4f4599483423b20",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.8/scrapping-1.1.8.zip"
+   "taille": 183496,
+   "sha256": "87a49f0fb3866d594f3694d0c04c05304349309d0194a4921a3f4a2db9534871",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.9/scrapping-1.1.9.zip"
   },
   {
    "id": "juge",
    "nom": "Juge",
    "categorie": "trier",
-   "version": "1.1.0",
+   "version": "1.1.1",
    "nouveautes": [
-    "Le Juge regarde cinq choses : le travail, le salaire, l'entreprise, la carrière et le côté perso. Chaque note s'ouvre et montre les phrases de l'annonce.",
-    "Il marche pour tous les métiers. Quand il ne reconnaît pas le travail décrit, il le dit et range l'offre dans « À vérifier ».",
-    "« Peu d'infos » quand l'annonce est trop courte pour une note sûre, et un bouton pour ranger une offre expirée.",
-    "Tu vois les mots qu'il a appris de tes choix et tu peux en retirer. Une nouvelle version de ses notes attend toujours ton accord."
+    "Le Juge écarte les offres hors de ta zone de recherche. Elles restent visibles dans « Tri des offres ».",
+    "Plus de compte de ce qui manque : il te dit seulement quand une nouvelle version peut être faite.",
+    "Le bouton « Expirée » devient « Marquer comme expirée »."
    ],
    "etat": "dispo",
    "description": "Note chaque offre selon ce qui compte pour toi, et range celles qui ne te vont pas.",
@@ -77,9 +79,9 @@
     "N'utilise pas internet, sauf si tu envoies un avis à l'équipe dev de Merly : tu vois avant ce qui part"
    ],
    "merly_min": "0.9.10",
-   "taille": 613576,
-   "sha256": "3a2a91321b215fd0f3b7da62515451a5128087bbf65b62f9f15709df7109d337",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.1.0/juge-1.1.0.zip"
+   "taille": 616177,
+   "sha256": "ce5f2f7113596c762fb1ba276eaa18980b9a088f26a09abd661bbf1f52640133",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.1.1/juge-1.1.1.zip"
   },
   {
    "id": "cv-lettre",
