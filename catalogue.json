@@ -28,10 +28,11 @@
    "id": "scrapping",
    "nom": "Scrapping",
    "categorie": "trouver",
-   "version": "1.1.7",
+   "version": "1.1.8",
    "nouveautes": [
-    "Tes sites, tes recherches et tes réglages peuvent être exportés et importés avec ton profil (demande Merly 0.9.9).",
-    "Quand tu importes ces réglages, Apify revient à « Quand je clique ». Avec Merly 0.9.9, après un retour à une sauvegarde, aucune collecte Apify ne part toute seule le jour même."
+    "Le graphique des offres par jour est plus clair : un jour sans plumage n'est plus compté comme zéro.",
+    "Sans internet, un retour à l'équipe est gardé et part plus tard (avec Merly 0.9.10).",
+    "Après l'import d'un profil, « Arrêter » ne laisse plus repartir une collecte le jour même."
    ],
    "etat": "dispo",
    "description": "Va chercher les offres sur les sites que tu choisis, avec tes recherches.",
@@ -47,22 +48,25 @@
     "Ajoute des offres dans Merly"
    ],
    "merly_min": "0.9.8",
-   "taille": 175970,
-   "sha256": "8dd739072d5634eb59ead24374e29562709d987de39c9d4a665d430031b13652",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.7/scrapping-1.1.7.zip"
+   "taille": 176173,
+   "sha256": "902e79a9236a6bfceab28bc5045efb3e60428a7a578afbbdc4f4599483423b20",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/scrapping-1.1.8/scrapping-1.1.8.zip"
   },
   {
    "id": "juge",
    "nom": "Juge",
    "categorie": "trier",
-   "version": "1.0.2",
+   "version": "1.1.0",
    "nouveautes": [
-    "Tes métiers, tes règles et tes phrases pour le Juge peuvent être exportés et importés avec ton profil (demande Merly 0.9.9)."
+    "Le Juge regarde cinq choses : le travail, le salaire, l'entreprise, la carrière et le côté perso. Chaque note s'ouvre et montre les phrases de l'annonce.",
+    "Il marche pour tous les métiers. Quand il ne reconnaît pas le travail décrit, il le dit et range l'offre dans « À vérifier ».",
+    "« Peu d'infos » quand l'annonce est trop courte pour une note sûre, et un bouton pour ranger une offre expirée.",
+    "Tu vois les mots qu'il a appris de tes choix et tu peux en retirer. Une nouvelle version de ses notes attend toujours ton accord."
    ],
    "etat": "dispo",
    "description": "Note chaque offre selon ce qui compte pour toi, et range celles qui ne te vont pas.",
    "details": [
-    "Une note de 0 à 100, expliquée aspect par aspect.",
+    "Une note de 0 à 100, expliquée sur cinq aspects.",
     "Il apprend de tes « Intéressé » et « Pas pour moi ».",
     "Au départ, il n'écarte rien : c'est toi qui choisis ce qui compte et ce qui est rédhibitoire.",
     "Une offre écartée reste visible, avec sa raison, et se remet en un clic. Pour une entreprise en liste noire, tu la retires de la liste.",
@@ -72,10 +76,10 @@
     "Lit et note tes offres",
     "N'utilise pas internet, sauf si tu envoies un avis à l'équipe dev de Merly : tu vois avant ce qui part"
    ],
-   "merly_min": "0.9.6",
-   "taille": 546680,
-   "sha256": "e9289c0860f8dd94a63c0632051b75c9ceb662d60376691251efbbebb0742ee2",
-   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.0.2/juge-1.0.2.zip"
+   "merly_min": "0.9.10",
+   "taille": 613576,
+   "sha256": "3a2a91321b215fd0f3b7da62515451a5128087bbf65b62f9f15709df7109d337",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/juge-1.1.0/juge-1.1.0.zip"
   },
   {
    "id": "cv-lettre",
@@ -101,6 +105,28 @@
     "En réflexion."
    ],
    "touche": []
+  },
+  {
+   "id": "theme-antifa",
+   "nom": "Pack de thèmes : Antifa",
+   "categorie": "themes",
+   "communaute": true,
+   "version": "1.0.0",
+   "etat": "dispo",
+   "description": "Non officiel, proposé par la communauté : un thème rouge doublé de noir pour toute l'application.",
+   "details": [
+    "Rouge pour le menu, la barre et les boutons, noir pour les pages, blanc pour les textes et les signaux.",
+    "Il se choisit ensuite dans Paramètres, Thèmes.",
+    "Proposé par la communauté : il n'est pas un choix officiel de Merly."
+   ],
+   "touche": [
+    "Change seulement les couleurs et les effets",
+    "Ne lit pas tes offres, n'utilise pas internet"
+   ],
+   "merly_min": "0.9.10",
+   "taille": 939,
+   "sha256": "def68b4922803241a8eb0e05f8583897bd473cf3caa7488fb7e6640da9895886",
+   "fichier": "https://github.com/PaulMoreauPro/merly-modules/releases/download/theme-antifa-1.0.0/theme-antifa-1.0.0.zip"
   }
  ]
 }

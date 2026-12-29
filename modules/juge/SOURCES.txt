@@ -2,3 +2,9 @@ communes.txt : communes de France (nom, département, région, position, populat
 Source : API Découpage administratif, https://geo.api.gouv.fr (données Insee et IGN).
 Données récupérées le 23 décembre 2026, sous Licence Ouverte (Etalab) : https://www.etalab.gouv.fr/licence-ouverte-open-licence
 Seuls les champs utiles ont été gardés.
+
+mots.txt : familles de métiers, missions et mots équivalents en français et en anglais.
+Source : liste écrite pour Merly par l'équipe dev de Merly avec un assistant de code, en décembre 2026.
+Aucune liste extérieure (ROME, ESCO, dictionnaire) n'a été copiée, et aucune offre réelle n'a servi.
+
+Lignes « passe-partout » de mots.txt : mots courants des offres d'emploi, choisis à la main par l'équipe dev de Merly. Aucune source extérieure.

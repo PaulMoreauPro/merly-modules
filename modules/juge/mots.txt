@@ -1,0 +1,684 @@
+# Mots du Juge : ce qu'on fait dans chaque famille de métiers, en français et en anglais. Origine : voir SOURCES.txt.
+# [cle] nom affiché            une famille
+# titres: ...                  comment ces métiers s'appellent dans un titre (comparés en entier, au masculin singulier)
+# domaine: ...                 le nom du domaine : ne prouve rien seul, mais « aucune tâche de comptabilité » compte contre le métier
+# indices: ...                 le vocabulaire courant du métier ; plus il est partagé, moins il compte, et plus du tout au-delà de quatre familles
+# proches: ...                 familles voisines : une partie du travail se ressemble
+# - Mission : mots, mots       une mission, et les façons de la dire (les mots peuvent être séparés par un ou deux autres)
+# ~ Mission : mots, mots       une mission que beaucoup de métiers partagent : elle ne compte qu'à côté d'une vraie mission de la famille
+# ! SIGLE = métier             une abréviation, dépliée avant de lire un titre
+# passe-partout: ...            des mots que toutes les annonces emploient : ils ne comptent jamais comme vocabulaire d'un métier
+# = mot, mot                   des mots de même sens, pour les métiers sans famille
+# Accents, pluriels et terminaisons sont ignorés à la lecture.
+
+[evenement] événementiel
+titres: événementiel, event manager, event planner, event coordinator, events, projets culturels, projet culturel, wedding planner, organisateur de salons, organisateur de mariages, régisseur, programmateur
+domaine: événementiel, événement
+indices: invité, réception, cocktail, festival, spectacle, concert, salon professionnel, congrès, plan de salle, billet, scène
+proches: communication, tourisme
+- Organiser des événements : organiser événement, organisation événement, organiser fête, organiser cérémonie, organiser salon, organisation salon, organiser soirée, piloter soirée, organiser conférence, organiser colloque, organiser gala, organiser concert, organisation festival, organiser spectacle, organiser séminaire, organisation congrès, plan event, deliver event, deliver conference, corporate event, organise event, event planning, run event, trade show
+- Mariages, soirées et réceptions : mariage, futur marié, soirée entreprise, réception privée, cocktail, gala, wedding, journée porte ouverte, inauguration, cérémonie
+- Choisir les lieux, traiteurs et artistes : traiteur, repérage lieu, choisir lieu, réserver salle, location salle, venue, caterer, exposant, artiste, intermittent, stand
+- S'occuper de la logistique sur place : logistique jour, montage démontage, montage stand, mise en place salle, coordinate team site, on site logistics, accueil artiste, accueil invité, accueil participant, accueil public, billetterie, régie
+- Imaginer et programmer : programmation culturelle, concevoir événement, conception bilan, création concept, artistic programme, scénographie, saison culturelle
+~ Gérer les prestataires : coordonner prestataire, suivi prestataire, gérer prestataire, prestataire, supplier
+~ Tenir le budget : suivi budget, budget événement, tenir budget, gérer budget, manage budget, venue budget, event budget
+
+[communication] communication
+titres: communication, community manager, attaché de presse, rédacteur web, marketing, brand manager, chargé de marketing, content manager, social media, relations publiques, public relations, traffic manager, copywriter, concepteur rédacteur, SEO
+domaine: communication, marketing
+indices: Instagram, Facebook, site internet, publication, lettre d'information, plaquette, agence, visibilité, audience, contenu, abonné
+proches: evenement, graphisme, journalisme
+- Animer les réseaux sociaux : réseau social, community management, social media, instagram, linkedin, tiktok, planning éditorial, calendrier éditorial
+- Écrire des contenus : rédiger article, rédiger magazine, rédaction contenu, newsletter, write content, communiqué presse, rédactionnel, copywriting, création contenu, dossier presse, contenu web, blog
+- Mener des campagnes : campagne publicitaire, campagne communication, advertising campaign, campagne marketing, marketing digital, référencement naturel, SEO, google ads, emailing, publicité ligne, plan média
+- Suivre l'image de marque : image marque, charte graphique, brand image, relation presse, plan communication, stratégie communication, stratégie marketing, supports communication, notoriété, communication interne
+- Étudier le marché : étude marché, veille concurrentielle, market research, positionnement produit
+
+[graphisme] graphisme
+titres: graphiste, designer graphique, directeur artistique, graphic designer, webdesigner, illustrateur, ux designer, maquettiste, ui designer, ux ui, infographiste, motion designer, product designer
+domaine: graphisme, infographie
+indices: visuel, maquette, typographie, couleur, illustration, logo, interface
+proches: communication, developpement, audiovisuel
+- Créer des visuels : création visuel, créer visuel, identité visuelle, logo, illustration, visual design, création graphique, affiche, plaquette, mise en page, retouche photo
+- Travailler sur logiciel de création : photoshop, illustrator, indesign, figma, suite adobe, after effects, canva
+- Dessiner des interfaces : maquette écran, parcours utilisateur, wireframe, user interface, prototype figma, test utilisateur, user research, design system
+
+[magasin] vente en magasin
+titres: vendeur, vendeuse, caissier, hôte de caisse, employé de libre service, conseiller de vente, responsable de magasin, chef de rayon, sales assistant, shop assistant, store manager, retail, employé commercial, libre service, responsable de boutique, caviste, cashier, store associate, employé de rayon, visual merchandiser, libraire, bookseller
+domaine: vente, caisse
+indices: boutique, vêtement, article, caisse, rayon, taille, cabine, clientèle, étiquette, soldes, achat plaisir, chaussure, ticket de caisse
+proches: prospection, hotellerie, logistique, optique, pharmacie
+- Tenir la caisse : caisse, encaissement, encaisser, cash register, till, checkout, fond caisse
+- Mettre en rayon : mise en rayon, mettre rayon, réassort, étiqueter, étiquetage, facing, stock shelves, replenish, bouteille rayon, remplir rayon, réapprovisionner rayon, tenue rayon, implantation rayon
+- Conseiller et vendre aux clients : conseiller client, vente client, vente produit, vendre produit, vente vêtement, conseil client, serve customer, help customer, vente additionnelle, client boutique, essayage
+- Suivre les stocks : inventaire, gestion stock, stock vente, commande fournisseur magasin, stocktaking, démarque
+- Tenir le magasin : vitrine, ouverture magasin, réseau magasin, surface vente, merchandising, shop floor, boutique, tenue magasin
+
+[prospection] prospection et vente
+titres: commercial, technico commercial, ingénieur commercial, attaché commercial, télévendeur, téléconseiller, business developer, sales representative, account manager, sales manager, chargé de clientèle, développeur commercial, business development, account executive, sales executive, sales, délégué commercial, délégué pharmaceutique, visiteur médical, chargé d'affaires, téléprospecteur, commercial terrain, customer success, voyageur représentant placier
+domaine: prospection, démarchage, télévente
+indices: prospect, devis, commission, vente, offre commerciale, objectif, portefeuille, démarcher, rendez-vous commercial, négocier
+proches: magasin, communication, banque
+- Chercher des clients : prospection, prospecter, prospect, appeler prospect, démarchage, démarcher, cold calling, lead generation, développer clientèle, porte à porte, cold call, conquête client, nouveau client, new business
+- Tenir des objectifs de vente : objectif vente, développer vente, chiffre affaire, prime objectif, sales target, quota, revenue target, développement vente, objectif commercial, prendre commande client
+- Négocier et signer : négociation commerciale, négocier contrat, signature contrat, vendre abonnement, vendre contrat, close deal, vendre solution, proposer contrat, établir devis, proposition commerciale, conclure vente, devis client
+- Suivre un portefeuille : portefeuille client, suivre portefeuille, fidélisation, fidéliser client, relancer client, client portfolio, relance commerciale, visite client, rendez vous client, key account
+- Vendre par téléphone : télévente, téléprospection, vente téléphone, prospection téléphone, client téléphone, telesales, appel sortant, outbound call
+
+[boulangerie] boulangerie
+titres: boulanger, boulangère, tourier, ouvrier boulanger, baker, fournil, fabrication en fournil, artisan boulanger, pizzaiolo
+domaine: boulangerie, panification
+indices: pain, baguette, pâte, farine, levain, fournil, four, pétrir, façonner
+proches: patisserie, cuisine
+- Préparer la pâte : pétrissage, pétrir, préparer pâte, préparation pâte, pesée, levain, knead, dough, sourdough, pétrin, fermentation pâte
+- Façonner : façonnage, façonner, tourage, shape dough, shape loaf, baguette, boulage
+- Cuire au four : cuisson pain, cuisson four, cuisson baguette, surveiller cuisson, enfournement, enfourner, façonnage cuisson, pétrissage cuisson, bake bread, bake, oven
+- Fabriquer des pains : fournée, pain levain, pain spécial, fabrication pain, fabriquer pain, fabrication place, viennoiserie, bread, artisan bakery, pain tradition
+- Créer des recettes : nouvelle recette, création recette, recipe
+
+[patisserie] pâtisserie
+titres: pâtissier, pâtissière, chocolatier, pastry chef, confiseur, glacier, cake designer, pastry cook
+domaine: pâtisserie
+indices: gâteau, crème, chocolat, tarte, entremets, sucre, dessert
+proches: boulangerie, cuisine
+- Faire des gâteaux et entremets : entremets, tarte, gâteau, macaron, dessert, cake, pastry, petit four, biscuit
+- Travailler le chocolat et la crème : tempérage, chocolat, crème pâtissière, ganache, chocolate, praliné, mousse
+- Décorer : décoration gâteau, décorer gâteau, glaçage, finition pâtisserie, icing, pièce montée
+- Faire des viennoiseries : viennoiserie, croissant, brioche
+
+[cuisine] cuisine
+titres: cuisinier, cuisinière, chef de cuisine, commis de cuisine, second de cuisine, chef de partie, cook, chef cuisinier, plongeur, kitchen assistant, crêpier, traiteur, sous chef, agent de restauration, employé de restauration, aide cuisinier, équipier de restauration, kitchen porter
+domaine: cuisine, plonge
+indices: cuisine, plat, couvert, légume, viande, cuisson, menu, entrée, repas, fourneau, assiette, chef étoilé
+proches: patisserie, boulangerie, salle, boucherie
+- Préparer les plats : préparer plat, préparation plat, mise place cuisine, plat chaud, entrée froide, prepare meal, cook dish, élaborer menu, carte menu, préparation repas, préparer repas, préparation froide, préparation chaude, prepare food, cook meal, éplucher légume, préparation légume, grillade
+- Respecter l'hygiène en cuisine : HACCP, norme hygiène alimentaire, food safety, règle hygiène alimentaire, chaîne froid
+- Tenir le service en cuisine : service midi cuisine, dressage assiette, envoi plat, brigade, plonge, coup feu, dresser assiette, plongerie, nettoyage cuisine, busy kitchen
+- Gérer les produits : produit frais, commande denrée, food stock, gestion denrée, réception denrée, coût matière
+
+[salle] service en salle
+titres: serveur, serveuse, chef de rang, maître d'hôtel, barman, barmaid, waiter, waitress, bartender, sommelier, garçon de café, runner, barista, responsable de salle, commis de salle, limonadier, waiting staff
+domaine: service en salle
+indices: convive, table, assiette, addition, plateau, boisson, verre, service du soir, vin, bar, terrasse, commande
+proches: hotellerie, cuisine
+- Servir les clients à table : service table, servir client, prise commande, prendre commande, service salle, serve guest, wait table, servir plat, take order, conseil vin, accueil client restaurant
+- Tenir le bar : préparer boisson, cocktail bar, tenir bar, prepare drink, serve drink, bière pression
+- Préparer la salle : dressage table, mise place salle, débarrasser, set table, dresser table, clear table
+
+[hotellerie] accueil et hôtellerie
+titres: réceptionniste, hôte d'accueil, hôtesse d'accueil, agent d'accueil, concierge, gouvernante, femme de chambre, valet de chambre, receptionist, housekeeper, chargé d'accueil, night auditor, agent d'escale, veilleur de nuit, employé d'étage, hotel manager, directeur d'hôtel, housekeeping
+domaine: accueil, réception
+indices: hôtel, voyageur, chambre, réservation, arrivée, départ, séjour, hall, clé, bagage
+proches: salle, secretariat, magasin, tourisme, menage
+- Accueillir les clients : accueil client, accueillir client, accueillir visiteur, accueil visiteur, réception client, welcome guest, front desk, renseigner visiteur, orienter visiteur, tenir accueil, accueil physique
+- Gérer les réservations : réservation chambre, gérer réservation, check in, check out, booking, planning chambre, facturation séjour
+- Préparer les chambres : nettoyage chambre, préparation chambre, faire lit, clean room, étage hôtel, linge chambre
+
+[infirmier] soins infirmiers
+titres: infirmier, infirmière, nurse, registered nurse, cadre de santé, IDE, puéricultrice, coordinateur de soins, parcours de santé, staff nurse, IDEL, IBODE, IADE, infirmier de bloc opératoire, infirmier anesthésiste
+domaine: soins infirmiers, soins
+indices: patient, pansement, pilulier, piqûre, traitement, médecin, prise de sang, perfusion, soin, ordonnance, tension, diplôme d'État infirmier
+proches: aidesoin, sagefemme, dentaire
+- Faire les soins : soin infirmier, soin patient, soin curiste, soin perfusion, pansement, perfusion, injection, prise sang, vaccination, prélèvement, organiser soin, nursing care, dress wound, soin technique, soin résident, réaliser soin, patient care, acte infirmier
+- Donner les traitements : administration traitement, préparation traitement, distribution médicament, give medication, administer medication, traitement prescrit, pilulier, prescription médicale
+- Surveiller l'état des patients : surveillance patient, surveiller patient, suivi patient, surveillance pansement, monitor patient, monitor resident, monitor health, constante patient, surveillance clinique, vital signs
+- Coordonner le parcours de soins : transmission, soin médecin, éducation thérapeutique, évaluer besoin patient, consultation infirmière, dossier soin, plan soin, care plan, projet soin
+- Travailler en service de soins : service médecine, service réanimation, urgence hospitalière, bloc opératoire, patient domicile, garde hôpital, ward, service urgence, service chirurgie
+
+[aidesoin] aide aux personnes
+titres: aide soignant, aide soignante, care assistant, auxiliaire de vie, aide à domicile, assistant de vie, AES, accompagnant éducatif, healthcare assistant, aide médico psychologique, AMP, carer, caregiver, support worker, brancardier, accompagnant de nuit, auxiliaire de vie sociale, accompagnant élève handicap
+domaine: aide à la personne
+indices: résident, toilette, lever, coucher, laver, habiller, manger, lit, personne âgée, EHPAD, bénéficiaire, dépendance, domicile
+proches: infirmier, social, menage
+- Aider à la toilette et aux repas : aide toilette, toilette repas, aide repas, lever coucher, soin hygiène, personal care, aider repas, aide habillage, soin confort, help dress, aide marche
+- Prendre soin du cadre de vie : réfection lit, entretien chambre résident, aide ménagère, courses repas, entretien logement personne, préparer repas domicile
+- Accompagner au quotidien : accompagner personne âgée, accompagnement résident, maintien autonomie personne, geste quotidien, daily living, personne dépendante, elderly people, personne âgée, accompagner bénéficiaire, brancardage
+- Surveiller l'état de santé : surveillance état santé, état santé résident
+
+[sagefemme] santé et rééducation
+titres: sage femme, kinésithérapeute, ergothérapeute, orthophoniste, psychomotricien, physiotherapist, ostéopathe, diététicien, psychologue, médecin, manipulateur radio, midwife, podologue, doctor
+domaine: rééducation, médecine
+indices: patient, rééducation, consultation, séance, bilan médical, bébé, thérapie, cabinet médical
+proches: infirmier, dentaire
+- Rééduquer : rééducation, bilan kinésithérapie, séance rééducation, rehabilitation, exercice patient
+- Consulter et suivre : consultation médicale, bilan psychologique, entretien thérapeutique, suivi grossesse, diagnostic médical, accouchement, psychological assessment, imagerie médicale
+
+[secretariat] secrétariat et administratif
+titres: secrétaire, assistant administratif, assistante administrative, assistant de direction, office manager, agent administratif, employé administratif, administrative assistant, secrétaire médicale, gestionnaire administratif, personal assistant, office assistant, administratif, assistant de gestion, standardiste, data entry clerk, administration des ventes
+domaine: secrétariat, administratif
+indices: téléphone, courrier, dossier, agenda, réunion, compte rendu, classer, photocopie, direction, rendez-vous
+proches: comptabilite, rh, hotellerie, relation_client
+- Répondre au téléphone : accueil téléphonique, standard téléphonique, répondre appel, answer phone, répondre téléphone, answer call
+- Gérer le courrier et les dossiers : frappe courrier, courrier, classement, classement dossier, archivage, mise à jour dossier, filing, constitution dossier, tri courrier, classer document, gestion administrative
+- Tenir les agendas : prise rendez vous, gestion agenda, tenir agenda, organisation réunion, schedule meeting, gestion planning rendez vous, organiser réunion, manage diary, manage calendar, organisation déplacement, book travel
+- Saisir des documents : saisie facture, saisie donnée, saisie document, data entry, compte rendu réunion, rédaction délibération, compte rendu, mise forme document, frappe document, take minutes
+
+[comptabilite] comptabilité
+titres: comptable, expert comptable, contrôleur de gestion, accountant, gestionnaire de paie, bookkeeper, auditeur, trésorier, comptes fournisseurs, comptes clients, comptabilité, accounts payable, accounts receivable, accounting, payroll, finance manager, financial controller, responsable administratif et financier, RAF, DAF, paie, recouvrement, facturation, finance officer
+domaine: comptabilité, accounting, paie, bookkeeping
+indices: facture, TVA, bilan, liasse, compte, écriture, règlement, trésorerie, banque, exercice, grand livre, déclaration, invoice, cabinet comptable, expert comptable, tenue
+proches: secretariat, banque, rh
+- Tenir les comptes : tenue comptabilité, comptabilité générale, comptabilité fournisseur, comptabilité client, comptabilité analytique, saisie comptable, écriture comptable, imputation, bookkeeping, ledger, tenir comptes, tenue comptes
+- Traiter les factures et les paiements : saisie facture, enregistrer facture, enregistrement facture, traitement facture, traiter facture, contrôle facture, facture fournisseur, facture client, préparer règlement, règlement fournisseur, relance fournisseur, paiement fournisseur, supplier invoice, process invoice, prepare payment, note de frais, expense report, relance impayé, recouvrement
+- Rapprocher les banques : rapprochement bancaire, lettrage, suivi trésorerie, bank reconciliation, reconcile bank, reconcile account, état rapprochement, trésorerie
+- Faire les déclarations : déclaration TVA, TVA, déclaration fiscale, liasse fiscale, tax return, VAT return, VAT, déclaration sociale, DSN, impôt société
+- Établir le bilan : bilan annuel, bilan comptable, clôture comptable, clôture mensuelle, clôture annuelle, arrêté compte, balance sheet, month end, year end, situation intermédiaire, compte résultat, compte annuel
+- Suivre les budgets et la paie : contrôle gestion, reporting financier, reporting mensuel, bulletin paie, bulletin salaire, établir paie, payroll, élaboration budgétaire, écart budgétaire, budget forecast, financial report
+
+[rh] ressources humaines
+titres: ressources humaines, RH, DRH, recruteur, recrutement, human resources, HR, talent acquisition, recruiter, responsable formation, headhunter, chasseur de têtes, recruitment, talent manager, people manager, people partner, chargé de formation, sourceur
+domaine: ressources humaines, recrutement
+indices: salarié, contrat de travail, absence, congé, embauche, candidat, entretien, paie, visite médicale, annonce, personnel, recrutement
+proches: secretariat, comptabilite
+- Trouver des candidats : sourcing candidat, sourcing, source candidate, sourcer, chercher candidat, rechercher candidat, chasse tête, approche directe, vivier candidat, talent pool, jobboard, job board, rédiger annonce, publier annonce, diffusion annonce, diffuser offre, job posting, marque employeur, employer branding
+- Choisir et embaucher : mener entretien, entretien recrutement, entretien candidat, tri candidature, tri CV, sélection candidat, présélection, présenter candidat, présenter profil, candidature traiter, screen candidate, screen application, screen CV, run interview, conduct interview, interview candidate, hiring process, recruitment process, processus recrutement, intégration collaborateur, intégration nouveau, onboarding
+- Travailler avec les managers sur leurs besoins : hiring manager, besoin recrutement, manager opérationnel, brief manager, business partner
+- Gérer les dossiers du personnel : dossier personnel, dossier salarié, contrat travail salarié, gestion absence, gestion temps, administration personnel, employee file, employee record, visite médicale, déclaration embauche
+- Suivre la formation et les relations sociales : plan formation salarié, relation sociale, dialogue social, CSE, employee relation, entretien annuel, entretien professionnel, GPEC, performance review, organisme formation
+
+[developpement] développement informatique
+titres: développeur web, développeur logiciel, développeur informatique, développeur PHP, développeur java, développeur python, développeur full stack, développeur front, développeur mobile, développeur javascript, ingénieur logiciel, software engineer, software developer, frontend developer, backend developer, web developer, full stack developer, lead developer, lead développeur, programmeur, intégrateur web, ingénieur développement, développeur fullstack, fullstack, full stack, développeur backend, développeur react, développeur android, développeur ios, développeur C++, frontend, backend, front end developer, mobile developer, java developer, python developer, developer, lead dev, programmer, testeur logiciel, QA engineer, game developer
+domaine: programmation, développement informatique, développement web, code
+indices: code, API, application, site web, bug, fonctionnalité, logiciel, pull request, merge, unit tests, software, production release, service in go, javascript
+proches: systeme, donnees, graphisme, support, projet_si
+- Développer des applications : développer application, développement application, développement web, build web application, build application, développer logiciel, développer site, web app, développement maintenance application, développement python, développement logiciel, create software, build feature, développer fonctionnalité, nouvelle fonctionnalité, mobile app, application mobile, software development
+- Écrire et relire du code : écrire code, relire code, revue code, review code, write code, code source, programmation, clean code, fix bug, correction bug, corriger bug, code review, correction anomalie, refactoring, coder
+- Tester et livrer : écrire test, test automatisé, write test, add test, déploiement continu, mise production, intégration continue, continuous delivery, git, test unitaire, unit test, CI CD
+- Concevoir des API et des bases : conception API, API, base donnée, architecture logicielle, postgresql, mysql, microservice, database design, mongodb, modélisation donnée, REST
+- Utiliser des langages du web : react, node, typescript, javascript, php, symfony, python, java, angular, html, css, wordpress, django, kotlin, ruby, laravel, vuejs, golang, spring boot, swift
+
+[systeme] systèmes et réseaux
+titres: administrateur système, administrateur réseau, ingénieur réseau, devops, system administrator, network engineer, ingénieur cloud, cybersécurité, security engineer, administrateur serveur, ingénieur système, cloud engineer, technicien réseau, SRE, site reliability, RSSI, systèmes et réseaux, database administrator, DBA
+domaine: réseau informatique, administration système
+indices: serveur, réseau, sauvegarde, virtuel, infrastructure, sécurité, cloud, supervision
+proches: support, developpement, projet_si, fibre
+- Administrer les serveurs : administration serveur, serveur linux, windows server, virtualisation, server administration, supervision serveur, administrer serveur, linux, vmware, active directory, sauvegarde restauration, supervision infrastructure
+- Gérer le réseau : réseau informatique, pare feu, firewall, routeur, switch cisco, network infrastructure, VPN, LAN, wifi entreprise, commutateur
+- Automatiser l'infrastructure : infrastructure code, terraform, ansible, kubernetes, docker, cloud infrastructure, AWS, azure, monitoring infrastructure
+- Protéger les systèmes : sécurité informatique, test intrusion, incident sécurité, vulnerability, SOC
+
+[support] support informatique
+titres: technicien support, support informatique, helpdesk, technicien informatique, IT support, hotliner, technicien de proximité, support technician, help desk, technicien micro informatique, support utilisateurs, service desk, support N1, support N2
+domaine: support informatique, dépannage informatique
+indices: ticket, ordinateur, utilisateur, imprimante, compte utilisateur, mot de passe, poste de travail, logiciel, portable, écran, en panne
+proches: systeme, developpement, relation_client
+- Aider les utilisateurs : assistance utilisateur, support utilisateur, aider utilisateur, user support, help desk, accompagner utilisateur, support user, assistance informatique, support niveau, help user
+- Installer et dépanner les postes : installation poste, dépannage matériel, dépannage informatique, imprimante, configuration poste, hardware, installer poste, préparation poste, parc informatique, laptop, matériel informatique
+- Suivre les tickets : gestion ticket, traiter ticket, ticketing, support ticket, résolution ticket, ticket, GLPI, incident utilisateur
+
+[donnees] analyse de données
+titres: data analyst, data scientist, analyste de données, data engineer, statisticien, chargé d'études statistiques, business intelligence, data, machine learning engineer, actuaire, consultant BI, chargé d'études
+domaine: statistiques, analyse de données
+indices: données, statistique, requête, tableau de bord, modèle, indicateur, data, dataset
+proches: developpement, comptabilite
+- Analyser des données : analyse donnée, analyser donnée, analyze data, analyse statistique, exploiter donnée, analyse data, data analysis, jeu donnée, enquête statistique, traitement statistique
+- Faire des tableaux de bord : tableau bord, dashboard, power bi, tableau software, data visualization, data visualisation, qlik, looker, KPI
+- Construire des modèles : modèle prédictif, machine learning, apprentissage automatique, predictive model, modèle statistique, deep learning, intelligence artificielle
+- Interroger des bases : requête SQL, SQL, pipeline donnée, data pipeline, entrepôt donnée, data warehouse, ETL, qualité donnée
+
+[mecanique] mécanique de véhicules
+titres: mécanicien, mécanicienne, mécanicien automobile, mécanicien poids lourd, technicien automobile, véhicules industriels, mechanic, carrossier, garagiste, mécanicien agricole, technicien moto, mécanicien auto, mécanicien moto, mécanicien cycles, technicien cycles, vehicle technician, peintre automobile, contrôleur technique
+domaine: mécanique, réparation automobile
+indices: voiture, camion, vidange, frein, plaquette, courroie, pneu, moteur, garage, véhicule, huile, valise, amortisseur, embrayage
+proches: maintenance
+- Réparer des véhicules : réparation camion, réparation véhicule, réparer véhicule, réparation automobile, entretien véhicule, entretien camion, vehicle repair, voiture particulière, repair car, réparer voiture, entretien voiture, repair vehicle, réparation vélo, réparer vélo, révision véhicule, service vehicle, réparation camion remorque
+- Trouver les pannes : diagnostic valise, diagnostic électronique, diagnostic panne, recherche panne, valise diagnostic, fault finding, diagnostic véhicule, diagnose fault, vehicle diagnostic
+- Entretenir moteurs et freins : moteur, freinage, frein, vidange, boîte vitesse, embrayage, pneumatique, engine, brake, suspension, plaquette, gearbox
+- Travailler en garage : garage, atelier mécanique, contrôle technique, carrosserie, workshop vehicle, concession automobile, pont élévateur
+
+[maintenance] maintenance industrielle
+titres: technicien de maintenance, agent de maintenance, maintenance technician, électromécanicien, responsable maintenance, mainteneur, technicien ascensoriste, frigoriste, maintenance, technicien ascenseur, technicien SAV, maintenance engineer, automaticien, field service, mécanicien industriel
+domaine: maintenance
+indices: panne, machine, dépannage, pièce d'usure, préventif, équipement, intervention, automate, mécanique, électrique, installation, hydraulique
+proches: mecanique, electricite, usine, plomberie, metal
+- Entretenir les machines : maintenance préventive, maintenance corrective, entretien machine, maintenance équipement, preventive maintenance, maintenance industrielle, maintenance curative, maintenance machine, maintenance ligne, maintain equipment, maintain machine, entretien équipement
+- Dépanner : dépannage machine, intervention panne, dépannage installation, troubleshoot, diagnostic installation, dépannage équipement, dépanner machine, breakdown, réparer machine
+- Travailler sur des systèmes techniques : automate, hydraulique, électromécanique, GMAO, soudure pièce, pneumatic system, hydraulic, ascenseur, robot industriel, froid industriel, PLC
+
+[usine] production industrielle
+titres: opérateur de production, conducteur de ligne, agent de production, ouvrier de production, production operator, chef d'équipe production, monteur, machine operator, agent de fabrication, production, conducteur de machine, assembleur, agent de conditionnement, opérateur machine, régleur, assembly operator, imprimeur
+domaine: production industrielle
+indices: ligne, machine, pièce, atelier, cadence, 3x8, 2x8, paramètre, production, usine, fiche de suivi, opérateur, fabrication, série
+proches: maintenance, logistique, qualite, metal
+- Conduire des machines : conduite ligne, conduire ligne, approvisionner ligne, réglage machine, régler machine, alimenter machine, alimenter ligne, ligne automatisée, ligne production, surveiller ligne, operate machine, conduite machine, conduire machine, production line
+- Fabriquer en série : production industrielle, assemblage pièce, assembler pièce, montage pièce, monter pièce, assembly line, suivi production, atelier production, manufacture part
+- Contrôler ce qui sort : contrôle qualité production, contrôle visuel, contrôle pièce, contrôler pièce, autocontrôle, quality check, conformité pièce
+- Conditionner : conditionnement, emballage produit, emballer produit, produit fini, mise carton, packing line, palettisation
+
+[qualite] qualité et laboratoire
+titres: technicien qualité, responsable qualité, technicien de laboratoire, quality manager, laborantin, animateur QSE, ingénieur qualité, lab technician, qualité, quality engineer, QSE, QHSE, HSE, laboratory technician, biologiste, chimiste, contrôleur qualité, quality controller
+domaine: qualité, laboratoire
+indices: échantillon, analyse, norme, audit, conformité, laboratoire, contrôle, certification
+proches: usine, recherche
+- Contrôler la qualité : contrôle qualité, non conformité, audit qualité, quality control, quality assurance, audit interne, quality audit, plan contrôle, amélioration continue, action corrective
+- Analyser en laboratoire : analyse laboratoire, analyse échantillon, microbiologie, chromatographie, lab analysis, analyser échantillon, sample analysis, analyse chimique, paillasse
+- Tenir les normes : norme ISO, certification ISO, système qualité, document unique, prévention risque, ISO 9001, prévention risque professionnel, sécurité travail, health safety
+
+[logistique] logistique et entrepôt
+titres: préparateur de commandes, magasinier, cariste, manutentionnaire, agent logistique, warehouse operative, responsable logistique, logisticien, gestionnaire de stocks, order picker, forklift driver, approvisionneur, logistique, warehouse, agent de quai, supply chain, logistics, agent de tri, réceptionnaire, chef de quai
+domaine: logistique, manutention
+indices: entrepôt, palette, scanner, colis, quai, stock, prélever, commande, film, filmer, réception, chariot, marchandise, carton, inventaire
+proches: conduite, usine, achat, transport, livraison
+- Préparer les commandes : préparation commande, préparer commande, picking, order picking, colisage, pick order, pick pack, emballage commande, scan colis
+- Recevoir et expédier : réception marchandise, expédition, chargement déchargement, réceptionner marchandise, quai, goods in, dispatch, décharger camion, tri colis, réception livraison, unload truck
+- Conduire un chariot : chariot élévateur, conduite chariot, forklift, transpalette, gerbeur
+- Suivre le stock : gestion stock entrepôt, entrepôt, tenue stock, inventaire tournant, warehouse stock, mise en stock, ranger marchandise, port charge, WMS
+
+[conduite] conduite de poids lourds
+titres: chauffeur, driver, conducteur routier, conducteur poids lourd, chauffeur poids lourd, chauffeur routier, conducteur super poids lourd, chauffeur super poids lourd, conducteur super lourd, conducteur de benne, conducteur de camion, chauffeur de camion, truck driver, lorry driver, heavy goods driver, trucker, routier
+domaine: conduite
+indices: camion, poids lourd, porteur, remorque, semi remorque, route, hayon, chargement, benne, citerne, tachygraphe, découché, international, frigorifique, bâché, lorry, trailer, haulage
+proches: livraison, voyageurs, transport
+- Conduire un camion : conduire porteur, conduite porteur, livraison porteur, conduite camion, conduire camion, conduite nuit, conduire benne, conduite super lourd, conduire semi remorque, permis poids lourd, tachygraphe, carte conducteur, FIMO, FCO, drive truck, drive lorry, category licence, driver card, long haul
+- Rouler loin ou en tournée : découché, tournée régionale, longue distance, transport national, transport international, route internationale
+- Charger et livrer par palettes : charger palette, charger camion, déchargement, livrer marchandise, livrer magasin, livrer chantier, load truck, arrimage, hayon, bâchage
+
+[btp] maçonnerie et gros œuvre
+titres: maçon, coffreur, manœuvre, bricklayer, terrassier, conducteur d'engins, construction worker, BTP, bâtiment, construction, canalisateur, grutier, travaux publics, gros œuvre, VRD, façadier, échafaudeur
+domaine: maçonnerie, bâtiment
+indices: mur, parpaing, béton, dalle, chantier, maison individuelle, brique, coffrage, mortier, tranchée, pelle, agglo, ferraille
+proches: finitions, toiture, chantier, bois
+- Monter des murs et couler du béton : maçonnerie, monter mur, montage mur, coulage béton, couler béton, couler dalle, béton, coffrage, ferraillage, gros œuvre, bricklaying, parpaing, brique, dalle, fondation, concrete, enduit
+- Terrasser et poser des réseaux : terrassement, enrobé, tranchée, canalisation, engin chantier, pelleteuse, bordure, excavation
+~ Travailler sur un chantier : chantier construction, building site, construction site, lecture plan
+
+[etudes] bureau d'études
+titres: dessinateur, projeteur, ingénieur structure, bureau d'études, architecte, draughtsman, géomètre, ingénieur calcul, dessinateur projeteur, structural engineer, métreur, economiste de la construction, architect, ingénieur mécanique, concepteur mécanique, ingénieur conception, design engineer, thermicien, BIM manager, urbaniste, topographe, mechanical engineer, civil engineer
+domaine: bureau d'études, dessin technique
+indices: plan, calcul, structure, dessin, autocad, logiciel de dessin, étude, avant projet, pièce mécanique
+proches: btp, chantier
+- Dessiner des plans : dessiner plan, plan structure, plan exécution, autocad, revit, solidworks, dessin technique, technical drawing, réaliser plan, catia, BIM, modélisation 3D, maquette numérique, CAO, DAO
+- Calculer : calcul charge, calculer charge, calcul structure, note calcul, métré, dimensionnement, structural calculation, dimensionner, relevé topographique
+- Étudier un projet : étude faisabilité, dossier technique, permis construire, appel offre travaux, avant projet, étude thermique, étude conception, conception mécanique, esquisse
+
+[electricite] électricité
+titres: électricien, électricienne, electrician, monteur électricien, domoticien, électrotechnicien, câbleur, courant faible
+domaine: électricité, travaux électriques, courant fort
+indices: câble, prise, luminaire, tableau, disjoncteur, raccorder, électrique, gaine, courant, logement neuf
+proches: maintenance, plomberie, btp, finitions, fibre
+- Installer : installation électrique, tirage câble, câblage, pose appareillage, raccordement électrique, wiring, pose luminaire, tirer câble, passage gaine, pose prise, interrupteur, electrical installation, courant faible, borne recharge, install cable
+- Dépanner : dépannage électrique, mise conformité électrique, armoire électrique, tableau électrique, electrical fault, coffret électrique, schéma électrique, basse tension, haute tension, domotique
+
+[plomberie] plomberie et chauffage
+titres: plombier, chauffagiste, plumber, plombier chauffagiste, technicien chauffage, installateur sanitaire, climaticien, heating engineer, technicien CVC, CVC, technicien climatisation, technicien gaz, pompe à chaleur
+domaine: plomberie, chauffage
+indices: douche, lavabo, fuite, cuivre, chaudière, tuyau, robinet, radiateur, sanitaire, évier, chauffage
+proches: electricite, btp, maintenance, finitions
+- Installer des sanitaires : pose sanitaire, installation sanitaire, tuyauterie, salle bain pose, pipework, sanitaire, salle bain, robinetterie, lavabo, douche, fit bathroom, soudure cuivre
+- Installer et entretenir le chauffage : chaudière, pompe chaleur, chauffage, climatisation, boiler, heat pump, radiateur, plancher chauffant, ventilation, VMC, chauffe eau, heating system
+- Réparer les fuites : recherche fuite, dépannage plomberie, leak, réparer fuite, débouchage
+
+[bois] bois et menuiserie
+titres: menuisier, ébéniste, charpentier, carpenter, joiner, agenceur, menuisier poseur, cabinet maker, poseur de menuiseries, scieur, storiste, poseur de cuisines, parqueteur, cuisiniste
+domaine: menuiserie, ébénisterie
+indices: bois, fenêtre, porte, parquet, meuble, placard, escalier, menuiserie, charpente, scie, cuisine équipée, assemblage, établi
+proches: btp, usine, finitions, toiture
+- Fabriquer en bois : fabrication meuble, débit bois, travail bois, ébénisterie, assemblage bois, woodwork, furniture making, fabriquer meuble, make furniture, toupie, raboteuse, placage, menuiserie intérieure, restauration meuble
+- Poser : pose menuiserie, pose fenêtre, pose parquet, pose cuisine, agencement, charpente, poser menuiserie, poser fenêtre, pose porte, ossature bois, volet roulant, escalier bois, fit window, fit door, pose meuble, cuisine équipée, installer cuisine
+
+[jardin] jardins et espaces verts
+titres: paysagiste, jardinier, jardinière, ouvrier paysagiste, gardener, espaces verts, landscaper, horticulteur, fleuriste, florist, pépiniériste, élagueur, ouvrier horticole, arboriste, groundskeeper, bûcheron
+domaine: jardinage, espaces verts
+indices: pelouse, haie, massif, arbre, arbuste, jardin, parc, feuille, tondre, tailler, planter, fleur, arroser, gazon
+proches: agriculture, vigne
+- Entretenir les jardins : tonte, taille haie, entretien espace vert, désherbage, arrosage, élagage, mowing, garden maintenance, tondre pelouse, tailler haie, taille arbuste, entretien jardin, débroussaillage, abattage arbre, mow lawn, tronçonneuse, weeding
+- Créer et planter : plantation, création jardin, engazonnement, massif fleuri, pose clôture, planting, pavage, plantation arbre, planter, terrasse jardin, arrosage automatique
+- Travailler les fleurs : bouquet, composition florale, fleur coupée, flower arrangement, rempotage, végétaux
+
+[vigne] vigne et vin
+titres: viticulteur, ouvrier viticole, viticole, tractoriste, maître de chai, vigneron, œnologue, winemaker, ouvrier de chai, chef de culture, vineyard worker, vineyard, vendangeur, cellar hand, ouvrier caviste, ouvrier de cave, enjambeuriste, oenologist, cellar worker, tailleur de vigne
+domaine: viticulture, vigne, travaux viticoles
+indices: vigne, parcelle, raisin, sarment, cep, merlot, cépage, vin, domaine, château, ébourgeonner, attacher, rang, vendange, cave, fût
+proches: agriculture, jardin, elevage
+- Tailler la vigne : taille vigne, taille hiver, taille épamprage, taille guyot, travail vigne, tirage bois, tirer bois, pliage, attachage, liage, pruning vine, prune vine, vine pruning, cep
+- Suivre la vigne au printemps et en été : travail vert, épamprage, ébourgeonnage, relevage, palissage, effeuillage, rognage, éclaircissage, accolage, complantation, leaf removal, trellis
+- Vendanger : vendange, vendanger, récolte raisin, tri raisin, table tri, grape harvest, harvest grape, pick grape
+- Travailler au chai : vinification, chai, soutirage, élevage vin, ouillage, mise bouteille, barrique, cuverie, cuve, pressurage, winemaking, cellar, barrel, bottling
+- Conduire les engins de la vigne : conduite tracteur, tracteur, enjambeur, traitement vigne, travail sol, traitement phytosanitaire, traitement rognage, pulvérisateur, interceps, labour, broyage sarment, tractor, spraying
+
+[agriculture] agriculture
+titres: ouvrier agricole, agriculteur, maraîcher, farm worker, conducteur d'engins agricoles, farmer, arboriculteur, agricole, farm hand, céréalier, cueilleur, ferme
+domaine: agriculture
+indices: ferme, champ, récolte, légume, fruit, tracteur, serre, semence, verger, plant, irrigation, moisson, étable, vache, foin
+proches: vigne, jardin, elevage
+- Cultiver : semis, semer, récolte, récolter, culture maraîchère, maraîchage, irrigation, travail sol, harvest, harvesting, grande culture, crop, plantation légume, cueillette, cueillir fruit, arbre fruitier, verger, pick fruit, greenhouse
+- Conduire le matériel agricole : conduite tracteur, tracteur, matériel agricole, moissonneuse, moisson, fenaison, ensilage, épandage, tractor, drive tractor, pulvérisateur, labour
+
+[menage] nettoyage et entretien
+titres: agent d'entretien, agent de propreté, agent de nettoyage, femme de ménage, cleaner, technicien de surface, laveur de vitres, aide ménagère, employé de ménage, ASH, agent de service hospitalier, agent des services hospitaliers, cleaning, propreté, nettoyage, agent de blanchisserie, employé de maison
+domaine: nettoyage, ménage
+indices: sol, corbeille, poubelle, toilettes, vitre, désinfecter, nettoyer, laver, propreté, bureau, balai, linge, poussière, ménage, chiffon
+proches: hotellerie, aidesoin
+- Nettoyer les locaux : nettoyage locaux, nettoyage bureau, entretien locaux, nettoyage sol, clean office, cleaning duty, désinfection surface, nettoyer locaux, nettoyer bureau, entretien bureau, désinfection, dépoussiérage, vider poubelle, nettoyage vitre, nettoyage sanitaire, aspirateur, mop floor, empty bin, partie commune
+- Utiliser le matériel de nettoyage : autolaveuse, monobrosse, produit entretien, bio nettoyage, chariot ménage, cleaning product
+- Faire le ménage chez des particuliers : ménage particulier, repassage, ménage domicile, ironing, laundry, lavage linge, entretien linge, pliage linge, faire ménage, blanchisserie
+
+[securite] sécurité et secours
+titres: agent de sécurité, vigile, gardien, security guard, SSIAP, agent de surveillance, maître chien, pompier, agent de prévention, agent cynophile, sécurité, gardien d'immeuble, surveillant, security officer, agent de sûreté, policier municipal, télésurveillance, firefighter, sauveteur, maître nageur
+domaine: sécurité, gardiennage
+indices: ronde, surveillance, alarme, incendie, intrusion, caméra, filtrer, badge, sécurité, vigilance, secours
+proches: menage
+- Surveiller un site : surveillance site, ronde, vidéosurveillance, contrôle accès, patrol, CCTV, surveiller site, contrôler accès, filtrage entrée, access control, monitor camera, gardiennage, écran surveillance
+- Intervenir et prévenir : prévention incendie, sécurité incendie, lever doute, main courante, evacuation, prévention vol, premier secours, secours personne, incident report, first aid
+
+[enseignement] enseignement et formation
+titres: professeur, enseignant, enseignante, formateur, formatrice, teacher, moniteur, trainer, professeur des écoles, tutor, moniteur auto école, coach sportif, éducateur sportif, lecturer, conseiller pédagogique, ingénieur pédagogique, instructeur, instructor, maître de conférences, CPE, enseignant de la conduite, assistant d'éducation
+domaine: enseignement, pédagogie
+indices: cours, élève, exercice, devoirs, lycéen, collégien, classe, enseigner, matière, pédagogie, leçon, étudiant, examen, stagiaire en formation
+proches: enfance, rh, social
+- Donner des cours : donner cours, enseigner, animer formation, animation formation, cours collectif, teach class, deliver training, dispenser cours, cours particulier, teach, teaching, séance sport, leçon conduite, soutien scolaire
+- Préparer et évaluer : préparer cours, support pédagogique, évaluer élève, correction copie, lesson plan, suivi stagiaire, évaluer stagiaire, corriger copie, programme scolaire, parcours pédagogique, mark homework, prepare lesson, séquence pédagogique, module formation
+- Suivre des élèves : élève, apprenant, suivi pédagogique, student progress, classe élève, conseil classe, pupil, établissement scolaire, collège lycée, vie scolaire
+
+[enfance] petite enfance et animation
+titres: auxiliaire de puériculture, animateur, animatrice, nounou, garde d'enfants, assistante maternelle, ATSEM, éducateur de jeunes enfants, nanny, childcare, baby sitter, directeur de centre de loisirs, assistant maternel, animateur périscolaire, petite enfance, EJE, nursery assistant, agent de crèche, périscolaire, childminder, jardinier d'enfants, crèche
+domaine: petite enfance, animation
+indices: enfant, parent, biberon, couche, jeu, éveil, crèche, sieste, goûter, école, bébé, tout petit, vacances
+proches: enseignement, aidesoin, social
+- S'occuper d'enfants : garde enfant, accueil enfant, jeune enfant, crèche, sortie école, look after children, childcare, garder enfant, accueillir enfant, change enfant, sieste, goûter enfant, repas enfant, nourrisson, care children, aide devoir, encadrer enfant
+- Animer des activités : activité ludique, activité manuelle, animer activité, atelier enfant, éveil, play activity, centre loisir, colonie, jeu enfant, grand jeu, activité périscolaire, temps périscolaire
+
+[social] action sociale
+titres: éducateur spécialisé, assistant social, assistante sociale, travailleur social, social worker, conseiller en insertion, moniteur éducateur, médiateur, chargé d'insertion, insertion, CESF, conseiller emploi, mandataire judiciaire, éducateur, conseiller en évolution professionnelle, case worker, intervenant social, référent social, conseiller en insertion professionnelle
+domaine: action sociale, insertion
+indices: famille, juge, foyer, adolescent, handicap, insertion, accompagner, projet de vie, précarité, éducatif, hébergement, usager, exclusion, jeune, projet personnalisé, mesure éducative, accompagnement
+proches: aidesoin, enfance, enseignement
+- Accompagner des personnes en difficulté : accompagnement social, projet personnalisé, insertion professionnelle, personne difficulté, situation handicap, vulnerable people, case management, insertion sociale, personne handicapée, protection enfance, demandeur emploi, public précaire, hébergement urgence, accompagnement éducatif, projet éducatif, jeune difficulté, retour emploi, family support
+- Ouvrir des droits : ouverture droit, dossier aide sociale, orientation usager, social benefits, accès droit, aide sociale, partenaire social territoire, RSA
+
+[beaute] coiffure et esthétique
+titres: coiffeur, coiffeuse, esthéticienne, hairdresser, barbier, prothésiste ongulaire, beautician, barber, maquilleur, praticien spa, esthéticien, spa praticien, beauty therapist, hairstylist, masseur, styliste ongulaire, conseiller beauté
+domaine: coiffure, esthétique
+indices: cheveux, coupe, coloration, soin du visage, ongle, épilation, institut, salon de coiffure, brushing, barbe, maquillage, coiffer, colorer, crème, massage, salon, bien être
+proches: magasin
+- Coiffer : coupe cheveux, coloration, brushing, shampoing, haircut, coupe homme, coupe femme, mèche, shampooing, cut hair, colour hair, barbe, salon coiffure, couper cheveux, coiffer
+- Faire des soins esthétiques : épilation, soin visage, manucure, massage, modelage, facial treatment, manicure, soin corps, maquillage, vernis, waxing, institut beauté, soin esthétique
+
+[banque] banque et assurance
+titres: conseiller bancaire, chargé de clientèle bancaire, conseiller en assurance, bank advisor, gestionnaire de sinistres, courtier, analyste crédit, agent d'assurance, insurance advisor, souscripteur, conseiller clientèle banque, conseiller financier, banquier, gestionnaire de patrimoine, claims handler, assurance, banque, insurance, financial advisor, underwriter
+domaine: banque, assurance
+indices: crédit, épargne, assurance, sinistre, prêt, agence bancaire, compte bancaire, contrat d'assurance, placement, livret, découvert, compte, agence, client bancaire
+proches: prospection, comptabilite, relation_client
+- Conseiller sur les produits financiers : produit bancaire, épargne, crédit immobilier, produit financier, financial product, mortgage, prêt immobilier, placement, patrimoine client, ouverture compte, assurance vie, savings, bank account, ouvrir compte, proposer crédit, livret épargne
+- Gérer des contrats d'assurance : gestion sinistre, contrat assurance, indemnisation, insurance claim, souscription, déclaration sinistre, sinistre, claim, garantie contrat, insurance policy
+- Étudier les risques : analyse risque crédit, dossier crédit, conformité bancaire, credit risk, blanchiment, solvabilité, compliance
+
+[droit] juridique
+titres: juriste, avocat, notaire, clerc de notaire, lawyer, assistant juridique, legal counsel, paralegal, greffier, huissier, commissaire de justice, legal assistant, juridique, solicitor, legal, formaliste
+domaine: droit, juridique, conseil juridique
+indices: droit, contrat, procès, avocat, juridique, tribunal, clause, loi, réglementation, contentieux, litige, acte
+proches: secretariat, rh
+- Rédiger des actes et contrats : rédaction acte, rédaction contrat, rédiger acte, draft contract, clause, rédiger contrat, draft agreement, formalité juridique, acte notarié, review contract
+- Conseiller en droit : conseil juridique, veille juridique, droit social, droit affaire, legal advice, contentieux, litigation, droit travail, droit public, droit privé, plaidoirie, audience tribunal, procédure judiciaire, RGPD, jurisprudence, legal research
+
+[immobilier] immobilier
+titres: agent immobilier, gestionnaire de copropriété, gestionnaire locatif, négociateur immobilier, estate agent, syndic, property manager, chargé d'opérations immobilières, immobilier, promoteur, real estate, gestion locative, letting agent, copropriété
+domaine: immobilier, gestion locative
+indices: appartement, maison à vendre, locataire, propriétaire, bail, immeuble, loyer, bien, copropriétaire, visite, terrain, mandat, notaire, logement
+proches: prospection, droit, etudes
+- Vendre et louer des biens : visite bien, vente immobilière, location appartement, mandat vente, property viewing, estimation bien, vente appartement, vente maison, mandat exclusif, bien immobilier, rental property, compromis vente
+- Gérer des immeubles : gestion locative, copropriété, état lieu, assemblée générale copropriétaire, locataire, bail, loyer, quittance, conseil syndical, rent collection
+- Trouver des terrains : recherche terrain, rechercher terrain, prospection foncière, promotion immobilière, permis construire, promesse vente, propriétaire terrain, land acquisition
+
+[achat] achats
+titres: acheteur, acheteuse, buyer, responsable achats, purchasing manager, category manager, procurement, achats, purchasing, sourceur achats
+domaine: achats
+indices: fournisseur, achat, appel d'offres, prix, négocier, commande, contrat cadre, coût
+proches: logistique, prospection
+- Choisir les fournisseurs : sélection fournisseur, sourcing fournisseur, appel offre fournisseur, supplier selection, négocier fournisseur, négociation fournisseur, choisir fournisseur, lancer appel offre, select supplier, negotiate supplier, négocier prix achat, négociation achat, consultation fournisseur, panel fournisseur, évaluation fournisseur, find supplier, source supplier
+- Passer et suivre les achats : passer commande fournisseur, politique achat, contrat fournisseur, purchase order, commande achat, stratégie achat, contrat cadre, réduction coût achat, famille achat, portefeuille achat, cost saving
+
+[journalisme] journalisme et édition
+titres: journaliste, journalist, reporter, rédacteur en chef, secrétaire de rédaction, correcteur, éditeur, editor, chroniqueur, pigiste
+domaine: journalisme
+indices: article, rédaction, lecteur, actualité, enquête, magazine, presse
+proches: communication, audiovisuel
+- Enquêter et écrire : reportage, interview, rédaction article presse, écrire article, actualité locale, write story, news story, chronique
+- Préparer une publication : relecture manuscrit, corriger texte, bouclage, secrétariat rédaction, proofread, maison édition, suivi auteur
+
+[audiovisuel] image et son
+titres: cadreur, monteur vidéo, monteur audiovisuel, vidéaste, ingénieur du son, technicien son, technicien lumière, éclairagiste, photographe, photographer, video editor, réalisateur, cameraman, sound engineer
+domaine: audiovisuel
+indices: tournage, caméra, vidéo, micro, montage, plateau, film, image
+proches: graphisme, evenement, journalisme
+- Filmer et photographier : tournage, prise vue, filmer, caméra, captation, shooting, photo studio, video shoot
+- Monter l'image et le son : montage vidéo, montage son, mixage, étalonnage, premiere pro, final cut, edit video, sound mixing, post production
+- Installer le son et la lumière : sonorisation, console son, installation lumière, éclairage scène, câblage scène, stage lighting
+
+[relation_client] service client
+titres: conseiller clientèle, chargé de relation client, service client, customer service, customer support, téléopérateur, SAV, service après vente, call center, centre d'appels, support client
+domaine: service client, relation client
+indices: réclamation, appel, commande en retard, casque, client mécontent, service après vente, remboursement
+proches: prospection, secretariat, support
+- Répondre aux clients : répondre client, demande client, réclamation, appel entrant, renseigner client, customer inquiry, customer request, answer customer, handle complaint
+- Suivre les dossiers et commandes : suivi commande client, suivi dossier client, retour produit, remboursement, litige client, track order, refund
+
+[boucherie] boucherie et produits frais
+titres: boucher, charcutier, poissonnier, fromager, butcher, fishmonger, écailler, cheesemonger
+domaine: boucherie, charcuterie, poissonnerie
+indices: viande, poisson, découpe, étal, fromage, charcuterie, couteau
+proches: magasin, cuisine
+- Préparer la viande et le poisson : découpe viande, désossage, parage, ficelage, découpe poisson, lever filet, cut meat, carcasse, écaillage
+- Fabriquer des produits : fabrication charcuterie, saucisse, terrine, affinage, préparation traiteur, sausage
+- Tenir l'étal : étal, vitrine réfrigérée, banc poisson, meat counter, plateau fromage
+
+[tourisme] tourisme et loisirs
+titres: conseiller en séjour, agent de voyages, guide touristique, guide conférencier, tour guide, travel agent, conseiller voyages, accompagnateur, chargé de tourisme, travel consultant
+domaine: tourisme
+indices: touriste, visite, voyage, séjour, excursion, groupe, circuit, musée
+proches: hotellerie, evenement
+- Conseiller les voyageurs : office tourisme, séjour touristique, vente voyage, billet avion, voyageur, travel booking, circuit touristique, tourist information
+- Guider des visites : visite guidée, commenter visite, guided tour, groupe touriste, excursion
+
+[animaux] soins aux animaux
+titres: vétérinaire, veterinary, toiletteur, soigneur animalier, éducateur canin, vet nurse, dog groomer, palefrenier
+domaine: soins aux animaux
+indices: animal, chien, chat, cheval, clinique vétérinaire, pelage
+proches: agriculture, elevage
+- Soigner les animaux : consultation vétérinaire, clinique vétérinaire, soin animal, chirurgie animal, animal care, contention animal
+- S'occuper d'eux : toilettage, nourrir animal, box cheval, pension chien, refuge animal, promenade chien
+
+[projet_si] projets informatiques
+titres: projet informatique, projet SI, projet digital, projet web, projet logiciel, product owner, product manager, scrum master, business analyst, AMOA, MOA, MOE, consultant fonctionnel, consultant ERP, consultant SAP, digital project manager, PMO, responsable informatique, DSI
+domaine: projet informatique
+indices: spécification, recette, logiciel, utilisateur métier, cahier des charges, besoin, sprint, éditeur, livraison du projet
+proches: developpement, systeme, support
+- Écrire ce que le logiciel doit faire : rédaction spécification, rédiger spécification, spécification fonctionnelle, spécification, user story, recueil besoin, recueillir besoin, functional requirement, gather requirement, expression besoin
+- Suivre les équipes techniques : suivi développeur, équipe développement, développeur, backlog, sprint, méthode agile, scrum, roadmap produit, product roadmap, intégrateur logiciel
+- Mettre en place un logiciel : déploiement logiciel, déploiement ERP, déploiement outil, déployer solution, recette utilisateur, migration donnée, paramétrage logiciel, conduite changement, software rollout, logiciel paie, logiciel gestion, user acceptance
+
+[recherche] recherche scientifique
+titres: chercheur, researcher, scientist, chargé de recherche, ingénieur de recherche, doctorant, postdoc, research assistant, research engineer, attaché de recherche
+domaine: recherche scientifique
+indices: laboratoire, thèse, publication, expérience, prélèvement, scientifique, hypothèse, article
+proches: qualite, donnees, enseignement
+- Mener des études : protocole expérimental, expérience scientifique, travaux recherche, mener recherche, programme recherche, projet recherche, conduct research, research project, essai clinique, clinical trial, campagne mesure
+- Publier : publication scientifique, publier résultat, revue scientifique, article scientifique, publish paper, thèse, scientific journal
+
+[transport] organisation des transports
+titres: exploitant transport, affréteur, agent de transit, déclarant en douane, transport, transport manager, dispatcher, tournées, freight forwarder
+domaine: transport
+indices: chauffeur, camion, tournée, affrètement, fret, douane, planning, transporteur
+proches: logistique, conduite, voyageurs, livraison
+- Organiser les tournées : organiser tournée, planifier tournée, planning chauffeur, affecter camion, affecter véhicule, organiser transport, plan transport, suivi livraison, suivre livraison, plan route, schedule driver
+- Affréter et dédouaner : affrètement, affréter, bourse fret, transitaire, dédouanement, déclaration douane, customs clearance, freight, import export
+
+[environnement] environnement et énergie
+titres: environnement, écologue, éolien, photovoltaïque, énergies renouvelables, développement durable, agent de déchèterie, RSE, énergéticien, sustainability, transition écologique, énergie, éboueur, ripeur
+domaine: environnement
+indices: biodiversité, déchet, énergie, climat, espèce, eau, impact, carbone, éolienne
+proches: etudes, qualite
+- Étudier l'environnement : étude impact, étude environnementale, inventaire faune, faune flore, biodiversité, milieu naturel, environmental study, espèce protégée, zone humide
+- Produire et économiser l'énergie : parc éolien, éolien, panneau solaire, photovoltaïque, énergie renouvelable, audit énergétique, rénovation énergétique, bilan carbone, carbon footprint, wind farm, solar panel
+- Gérer les déchets et l'eau : tri déchet, déchèterie, gestion déchet, collecte déchet, traitement eau, station épuration, waste management, ramassage ordure, collecte ordure
+~ Monter des dossiers : dossier subvention, demande subvention, autorisation administrative, demande financement
+
+[couture] couture et cuir
+titres: couturier, retoucheur, tailleur, seamstress, tailor, dressmaker, modéliste, maroquinier, piqueur, sellier, cordonnier, styliste, tapissier, costumier, brodeur, upholsterer, fashion designer, textile
+domaine: couture, maroquinerie
+indices: tissu, couture, ourlet, machine à coudre, cuir, vêtement, patron, fil, retouche, veste, fermeture, piquer, coudre, textile
+proches: usine, bois
+- Coudre et retoucher : couture, coudre, retouche, ourlet, piquage, machine coudre, sewing, sew, alteration, surjeteuse, broderie, stitching, assemblage tissu
+- Préparer les pièces : patronage, coupe tissu, coupe cuir, gradation, cuir, tissu, leather, fabric, prototype vêtement, collection vêtement
+
+[culture] livres, archives et musées
+titres: bibliothécaire, archiviste, documentaliste, librarian, médiathécaire, conservateur, médiateur culturel, archivist, régisseur d'œuvres, agent de bibliothèque, museum, agent du patrimoine, curator, médiathèque, bibliothèque
+domaine: bibliothèque, archives
+indices: livre, bibliothèque, collection, archive, œuvre, exposition, lecture, prêt, médiathèque, catalogue, ouvrage, conte, lecteur, usager de bibliothèque, rayonnage
+proches: evenement, enseignement, tourisme
+- Tenir un fonds : prêt livre, prêt document, catalogage, cataloguer, fonds documentaire, archive, numérisation document, acquisition ouvrage, catalogue book, récolement, inventaire œuvre, collection musée, enregistrer prêt, ranger ouvrage
+- Faire vivre le lieu : animation lecture, médiation culturelle, exposition, accueil lecteur, atelier lecture, exhibition, visite scolaire, lecteur, heure conte
+
+[traduction] langues
+titres: traducteur, translator, interprète, interpreter, réviseur, sous titreur, subtitler
+domaine: traduction
+indices: langue, traduire, texte, bilingue, interprète, anglais vers français
+proches: journalisme
+- Traduire : traduction, traduire, translate, translation, interprétation simultanée, terminologie, sous titrage, subtitle, langue cible, target language
+
+[finitions] peinture et finitions
+titres: peintre en bâtiment, peintre, painter, plaquiste, carreleur, plâtrier, solier, jointeur, tiler, plasterer, décorateur, poseur de sols
+domaine: peinture, plâtrerie, carrelage
+indices: peinture, papier peint, couche, mur, plafond, enduit, carrelage, cloison, faïence, plâtre, rouleau, logement occupé, revêtement, bande
+proches: btp, bois, toiture
+- Peindre et décorer : peinture mur, appliquer peinture, couche peinture, peindre, papier peint, préparer mur, lasure, ponçage mur, painting wall, wallpaper
+- Monter des cloisons : pose cloison, cloison, placo, plasterboard, faux plafond, bande placo, isolation intérieure, doublage
+- Poser les sols et carrelages : pose carrelage, carrelage, faïence, revêtement sol, tiling, chape, moquette
+
+[toiture] toits et façades
+titres: couvreur, zingueur, roofer, étancheur, bardeur, couvreur zingueur
+domaine: couverture, zinguerie
+indices: toit, toiture, tuile, ardoise, gouttière, zinc, étanchéité, échelle, charpente
+proches: btp, bois, finitions
+- Refaire les toitures : couverture toiture, toiture, tuile, ardoise, zinguerie, étanchéité toiture, gouttière, roof, bardage
+- Isoler et ravaler : ravalement, isolation façade, isolation extérieure, échafaudage
+
+[chantier] conduite de chantiers
+titres: conducteur de travaux, chef de chantier, projet BTP, projet construction, projet travaux, site manager, construction manager, maître d'œuvre, responsable travaux, chargé de travaux, ingénieur travaux, OPC
+domaine: conduite de travaux
+indices: chantier, travaux, sous traitant, planning de travaux, réunion de chantier, entreprise du bâtiment, réception de chantier
+proches: btp, etudes, finitions, toiture
+- Conduire un chantier : suivi chantier, suivre chantier, conduite chantier, planning chantier, réunion chantier, sous traitant, corps état, contrôle travaux, réception travaux, subcontractor, sécurité chantier, coordonner travaux
+- Préparer les travaux : préparer chantier, chiffrage travaux, étude prix, commande matériaux, permis construire suivi, lecture plan chantier
+
+[metal] métal et usinage
+titres: soudeur, chaudronnier, usineur, tourneur, fraiseur, tourneur fraiseur, welder, métallier, serrurier métallier, tôlier, ajusteur, commande numérique, CNC, tuyauteur, métallerie, serrurerie, metal worker, machinist
+domaine: soudure, chaudronnerie, usinage, métallerie
+indices: acier, inox, métal, aluminium, TIG, MIG, poste à souder, cordon, meuler, tôle, plan, tour, fraiseuse, pièce
+proches: usine, maintenance
+- Souder et assembler : soudage, soudure, souder, soudure TIG, poste TIG, welding, weld, meuler, meulage, assembler pièce acier, brasage
+- Former le métal : tôlerie, chaudronnerie, pliage tôle, découpe laser, cintrage, sheet metal, serrurerie
+- Usiner des pièces : usinage, tournage pièce, fraisage, commande numérique, programmation CN, tour numérique, machining, rectification pièce
+
+[voyageurs] transport de personnes
+titres: conducteur de bus, conducteur receveur, taxi, ambulancier, bus driver, VTC, conducteur de car, conducteur de tram, conducteur de train, conducteur voyageurs, chauffeur de bus, chauffeur de car, conducteur scolaire, coach driver, véhicule sanitaire léger
+domaine: transport de voyageurs
+indices: bus, car, tram, passager, voyageur, ligne, ville, ticket, horaire, arrêt, permis D, scolaire, ambulance
+proches: conduite, transport, livraison
+- Conduire des passagers : conduire bus, conduire car, transport voyageur, transporter voyageur, transporter passager, transport scolaire, drive bus, ligne bus, permis D, drive passenger, réseau urbain
+- S'occuper des passagers : accueil passager, vendre ticket, vente titre transport, transport patient, transport sanitaire, renseigner voyageur
+
+[dentaire] soins dentaires
+titres: dentiste, assistant dentaire, dental assistant, prothésiste dentaire, orthodontiste, chirurgien dentiste, dental nurse
+domaine: dentaire
+indices: dentiste, fauteuil, dent, instrument, stérilisation, dentaire, prothèse dentaire, orthodontie
+proches: sagefemme, infirmier
+- Aider aux soins dentaires : fauteuil dentaire, soin dentaire, assister dentiste, aider dentiste, dental care, préparer fauteuil
+- Stériliser et préparer : stérilisation instrument, stériliser instrument, préparation plateau, asepsie, prothèse dentaire
+
+[optique] lunettes et audition
+titres: opticien, optician, audioprothésiste, monteur vendeur optique, optométriste
+domaine: optique
+indices: lunette, verre correcteur, monture, vue, lentille, audition, appareil auditif, optique
+proches: magasin, sagefemme
+- Équiper en lunettes : vente lunette, montage lunette, examen vue, monture, lentille contact, eye test, ajuster lunette
+- Appareiller l'audition : appareil auditif, test auditif, prothèse auditive, hearing aid
+
+[pharmacie] pharmacie
+titres: pharmacien, préparateur en pharmacie, pharmacist, pharmacy technician, pharmacie
+domaine: pharmacie
+indices: ordonnance, médicament, officine, comptoir, pharmacie, tiers payant, parapharmacie
+proches: magasin, sagefemme
+- Délivrer des ordonnances : délivrance ordonnance, délivrer médicament, officine, prescription drug, préparation pharmaceutique, tiers payant, dispense medicine
+- Conseiller au comptoir : conseil comptoir, parapharmacie, gestion stock médicament, conseil santé
+
+[elevage] élevage
+titres: éleveur, vacher, ouvrier d'élevage, berger, porcher, trayeur, élevage, agent d'élevage, dairy worker, aviculteur
+domaine: élevage
+indices: vache, troupeau, étable, foin, traite, brebis, cochon, porc, volaille, lait, chèvre, poulailler, paille
+proches: agriculture, animaux
+- S'occuper des animaux : traite vache, traite matin, traite soir, alimentation animaux, alimentation troupeau, soin animaux, troupeau, élevage bovin, élevage porcin, bovin, vache laitière, brebis, livestock, milking, cattle, paillage, vêlage, volaille, feed animal, nettoyage étable, distribution foin
+- Suivre l'élevage : reproduction troupeau, agnelage, contrôle laitier, insémination, prophylaxie
+
+[livraison] livraison et courses
+titres: chauffeur livreur, livreur, coursier, facteur, delivery driver, courier, van driver, véhicule léger, conducteur livreur, livreur de repas, chauffeur, driver, préposé au courrier
+domaine: livraison
+indices: colis, fourgon, camionnette, livraison, tournée, remettre, signature, scooter, vélo, client à livrer, parcel, van
+proches: conduite, logistique, transport, voyageurs
+- Livrer : livrer client, livrer colis, livraison colis, livraison domicile, remettre colis, distribuer colis, livraison, tournée, deliver parcel, deliver goods, delivery route, bon livraison, distribution courrier, livrer repas
+- Conduire un véhicule léger : conduire fourgon, conduire camionnette, conduire véhicule, livraison camionnette, drive van
+- Charger son véhicule : chargement véhicule, charger fourgon, load van, trier colis
+
+[fibre] télécoms et fibre
+titres: technicien fibre, fibre optique, réseaux fibre, raccordeur fibre, raccordeur, lignard, technicien télécom, télécoms, monteur réseaux télécom, telecom technician, fibre technician, technicien cuivre
+domaine: télécoms
+indices: fibre, abonné, box, soudure optique, débit, antenne, télécom, réflectomètre, nacelle
+proches: electricite, systeme
+- Raccorder les abonnés : raccordement fibre, raccordement abonné, fibre optique, tirage fibre, soudure fibre, soudure optique, install broadband, fibre splicing
+- Entretenir le réseau : mesure réflectométrie, dépannage ligne, réseau télécom, pose antenne, armoire télécom
+
+# mots que toutes les annonces emploient, quel que soit le métier : seuls, ils ne prouvent rien
+passe-partout: formation, former, performance, performant, salarié, talent, profil, recruter, recrutement, chercher, rechercher, job, direct, direction, professionnel, marque, unique, qualité, sécurité, système, action, activité, service, client, clientèle, équipe
+passe-partout: entreprise, société, groupe, site, agence, bureau, collaborateur, manager, responsable, responsabilité, mission, tâche, poste, métier, travail, emploi, carrière, contrat, CDI, CDD, temps, horaire, planning, semaine, mois, année, jour, journée, matin, soir, week-end
+passe-partout: compétence, expérience, connaissance, savoir, diplôme, niveau, rigueur, autonomie, organisation, organiser, motivation, dynamique, sens, relationnel, communication, communiquer, esprit, capacité, goût, envie, passion, curiosité, écoute, bienveillance, confiance, respect, valeur, exigence, engagement
+passe-partout: développement, développer, projet, objectif, résultat, solution, produit, gamme, marché, secteur, domaine, environnement, innovation, innovant, croissance, stratégie, ambition, avenir, réussite, évolution, évoluer, opportunité, enjeu, démarche, processus, procédure, méthode, outil, support, suivi, gestion, gérer, assurer, participer, réaliser, contribuer, garantir, veiller, proposer, préparer, mettre en place, accompagner, accompagnement, intégrer, intégration, rejoindre
+passe-partout: salaire, rémunération, prime, avantage, mutuelle, restaurant, ticket, télétravail, congé, vacances, participation, intéressement, transport, parking, handicap, diversité, égalité, candidat, candidature, entretien, rencontre, échange, dossier, rendez-vous, annonce, offre, visite, réunion, document, information, données, besoin, demande, réponse, contact
+passe-partout: international, national, régional, local, France, pays, région, ville, proximité, déplacement, véhicule, permis, lieu, accueil, accueillir, humain, social, public, privé, familial, jeune, nouveau, grand, premier, meilleur, différent, ensemble, partenaire, partenariat, réseau, digital, numérique, technique, technologie, logiciel, informatique, application, site internet, internet, contenu, commande, prix, coût, budget, vente, achat, commercial, production, fabrication, matériel, matière, équipement, installation, contrôle, analyse, étude, norme, certification, impact, énergie, eau, collection, livraison, image, article, film, groupe, texte, langue, bien, prise, plan, plateau, table, terrain, ligne, série, titre, arrivée, départ, séjour, commun
+passe-partout: personne, homme, femme, enfant, monde, vie, quotidien, moment, fois, nombre, part, partie, ordre, forme, cas, exemple, idée, question, choix, mesure, étape, base, cadre, centre, point, situation, position, condition, règle, droit, liste, type, mode, état, fin, début, suite, retour, aide, futur, neuf, ouvert, ouverture, continu, petit, haut, bas, fort, simple, facile, important, principal, général, spécial, propre, libre, plein, complet, actuel, prochain, dernier, récent, rapide, varié, divers, agréable, convivial, sympa, moderne, vers, sous, entre, chaque, plusieurs, salle, café, sport, événement, soirée, colonie, chiffre, affaire, test, essai, téléphone, téléphonique, courrier, mail, parcours, programme, accord, compte, charge, frais, prévoyance, investir, investissement, créer, création, construire, imaginer, concevoir, vendre, fabriquer, livrer, ouvrir, commencer, continuer, prendre, donner, faire, aller, venir, voir, trouver, aimer, vouloir, devoir, pouvoir, permettre, offrir, recevoir, envoyer, répondre, partager, apporter, travailler, rester, devenir
+passe-partout: company, people, business, team, customer, quality, safety, service, product, brand, experience, skills, training, career, growth, opportunity, work, working, support, project, management, development, data, design, technology, value, world, health, benefits, holiday, new, great
+
+# mêmes sens, pour les métiers que les familles ne connaissent pas
+= musicien, musician
+= bijoutier, joaillier, jeweller, jeweler
+= horloger, watchmaker
+= potier, céramiste, potter, ceramist
+= relieur, bookbinder
+= luthier, violin maker
+= pilote, pilot
+= marin, matelot, sailor, deckhand
+= pêcheur, fisherman
+= comédien, actor
+= serrurier, locksmith
+= verrier, glassmaker
+= forgeron, blacksmith
+= accordeur, tuner
+= danseur, dancer
+
+# sigles de métiers : reconnus seulement en majuscules, en mot entier. « ? » : aussi un mot courant, ignoré dans un titre tout en majuscules
+! AS ? = aide soignant
+! ASH = agent des services hospitaliers
+! AVS = auxiliaire de vie sociale
+! AESH = accompagnant élève handicap
+! AMP = aide médico psychologique
+! HCA = healthcare assistant
+! IDE ? = infirmier
+! IDEC = infirmier coordinateur
+! RN = registered nurse
+! IBODE = infirmier de bloc opératoire
+! IADE = infirmier anesthésiste
+! EJE = éducateur de jeunes enfants
+! CIP = conseiller en insertion professionnelle
+! AED = assistant d'éducation
+! MCF = maître de conférences
+! PL = poids lourd
+! SPL = super poids lourd
+! HGV = heavy goods
+! VL = véhicule léger
+! VSL = véhicule sanitaire léger
+! TP = travaux publics
+! BE ? = bureau d'études
+! ADV = administration des ventes
+! VRP = voyageur représentant placier
+! RH = ressources humaines
+! HR = human resources
